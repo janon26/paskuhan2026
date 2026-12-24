@@ -1,9 +1,9 @@
 import { WINDOWS } from './windows.js';
 import { SONG, BEAT, ROUNDS, ROUND_SECONDS } from './song.js';
-import { unlock, playNote, playTune, stopTune, setSound } from './audio.js';
+import { unlock, playNote, playTune, playBells, playCall, stopTune, setSound } from './audio.js';
 import { drawScene } from './scenes.js';
 import { STREET_W, STREET_H, BULB_COLORS, BELL, bulbs, parols, vigil, drawStreet, drawClosed, drawFar, drawSky } from './street.js';
-import { drawLife, lifeLights } from './life.js';
+import { drawLife, lifeLights, lifeAt, poke } from './life.js';
 import { opening, glow, oval, line, dot, parol, random, TAU } from './draw.js';
 
 const $ = id => document.getElementById(id);
@@ -25,6 +25,9 @@ const litAt = new Array(TOTAL).fill(0);
 let lit = 0, sound = true, cascade = 0, finaleTimer = 0, finale = null, pending = -1;
 let warmth = 0;                             // eases towards lit / TOTAL
 let mode = 'steady', prevMode = 'steady', modeAt = -9999;
+const BELEN = 1, STROLL_BACK = 4.6, SHOW = 13;   // which vigil light is the belén; seconds to walk back to it; seconds of fireworks after the tune
+let endingAt = 0, endingTimer = 0, blessed = false, cradle = 0, nextRocket = 0, bellAt = 0;
+const rockets = [];                         // fireworks in the air
 const floating = [];                        // little notes rising from windows
 
 /* ---------- canvas layers ---------- */
@@ -112,7 +115,7 @@ function goHome(ms, done) {
   fadeTimer = setTimeout(() => { cam = 0; settle(); cancelFade(); done?.(); }, 800);
 }
 function cancelFade() { clearTimeout(fadeTimer); fadeTimer = 0; stage.classList.remove('fade'); }
-function takeOver() { cancelFade(); glide = null; follow = null; pending = -1; velocity = 0; }
+function takeOver() { if (finale) finale.free = true; cancelFade(); glide = null; follow = null; pending = -1; velocity = 0; }
 function moveCamera(now, dt) {
   if (follow !== null && !drag) {
     cam += (follow - viewW / 2 - cam) * (1 - Math.exp(-dt * 1.7)); settle();
@@ -155,7 +158,7 @@ function drawWindow(i, X, now) {
   if (o > 0) {
     ctx.globalAlpha = Math.min(1, o * 1.8); ctx.drawImage(interior(i), x, y, W, H); ctx.globalAlpha = 1;
     if (w.kind === 'belfry') {
-      const swing = motion.matches ? 0 : Math.sin((now - litAt[i]) / 520) * (.07 + .3 * Math.exp(-(now - litAt[i]) / 5200));
+      const rung = now - (bellAt && now > bellAt ? bellAt : litAt[i]), swing = motion.matches ? 0 : Math.sin(rung / 520) * (.07 + .3 * Math.exp(-rung / 5200));
       ctx.save(); ctx.translate(X(BELL.x), BELL.y * S); ctx.scale(S, S); ctx.rotate(swing);
       ctx.beginPath(); ctx.moveTo(-23, 50); ctx.quadraticCurveTo(-15, 42, -14, 20); ctx.quadraticCurveTo(-11, 2, 0, 2); ctx.quadraticCurveTo(11, 2, 14, 20); ctx.quadraticCurveTo(15, 42, 23, 50); ctx.closePath(); ctx.fillStyle = '#c98f3e'; ctx.fill();
       line(ctx, [-20, 48, 20, 48], '#a56f2c', 4); line(ctx, [-7, 12, -9, 36], 'rgba(255,240,190,.6)', 3.4); dot(ctx, 0, 55, 5, '#8b5b28'); ctx.restore();
@@ -172,11 +175,36 @@ function drawWindow(i, X, now) {
   ctx.restore();
 }
 
+// Fireworks far behind the roofs: they open slowly and drift down, with no hard flash.
+const ROCKET = 3400;
+function launch(now) {
+  const n = nextRocket++, x = [.24, .74, .5, .85, .36, .62][n % 6];
+  rockets.push({ at: now, x: x * viewW, y: 62 + (n * 37) % 46, r: 38 + (n * 17) % 20, color: n % 5, arms: 14 + n % 3 * 2, turn: n * .7 });
+}
+function drawFireworks(now) {
+  ctx.globalCompositeOperation = 'lighter';
+  const put = (img, x, y, r, a) => { ctx.globalAlpha = clamp(a, 0, 1); ctx.drawImage(img, (x - r) * S, (y - r) * S, r * 2 * S, r * 2 * S); };
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const f = rockets[i], q = (now - f.at) / ROCKET; if (q >= 1) { rockets.splice(i, 1); continue; }
+    if (q < .2) { const u = easeOut(q / .2); put(bulbHalos[f.color], f.x, f.y + 150 * (1 - u), 6, .8 * Math.min(1, q * 20)); continue; }
+    const u = (q - .2) / .8, open = easeOut(u), fade = Math.min(1, u * 7) * Math.pow(1 - u, 1.3), fall = u * u * 16;
+    put(haloSprites[f.color], f.x, f.y, f.r * 1.7, fade * .28);
+    for (let k = 0; k < f.arms * 2; k++) { // long and short petals, each a spark with a fading tail
+      const short = k % 2, a = f.turn + k * TAU / f.arms / 2, reach = f.r * (short ? .58 : 1) * (.88 + .12 * Math.sin(k * 5.3 + f.turn)), col = (f.color + short) % 5;
+      const at = back => { const d = reach * Math.max(0, open - back * (1 - u * .4)), y = u * u * 18 * (1 - back); return [f.x + Math.cos(a) * d, f.y + Math.sin(a) * d + y]; };
+      put(bulbHalos[col], ...at(0), short ? 4 : 5.2, fade * 1.5);
+      for (const [back, size, dim] of [[0, 1.3, 1], [.1, 1.05, .7], [.2, .85, .45], [.3, .7, .25]]) put(bulbCores[col], ...at(back), size, fade * dim);
+    }
+  }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+}
+
 function draw(now) {
   const camPx = Math.round(cam * S), X = x => Math.round(x * S) - camPx, t = now / 1000, still = motion.matches;
   const left = cam - 120, right = cam + viewW + 120;
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ctx.drawImage(sky, 0, 0); ctx.drawImage(far, -Math.round(Math.max(0, cam) * .22 * S), 0);
+  if (rockets.length) drawFireworks(now);
   tiles.forEach((el, i) => { const x = i * tilePx - camPx; if (x < cw && x + tilePx > 0) ctx.drawImage(el, x, 0); });
 
   const shown = []; WINDOWS.forEach((w, i) => { if (w.x + w.w > left && w.x - w.w < right) { shown.push(i); drawWindow(i, X, now); } });
@@ -194,14 +222,14 @@ function draw(now) {
     if (o > 0) hole(w.x, w.y + w.h / 2, 120 + w.w * .55, easeOut(o));
     else hole(w.x, w.y + w.h / 2, w.w * .75, lit === 0 && i === 0 && !still ? .32 + .22 * Math.sin(t * 2) : .2);
   });
-  for (const v of vigil) hole(v.x, v.y, v.r * 1.25, .85);
+  vigil.forEach((v, i) => hole(v.x, v.y, v.r * (1.25 + (i === BELEN ? cradle * .75 : 0)), .85));
   for (const [x, y, r] of lifeLights(t, still)) if (x > left && x < right) hole(x, y, r, .6);
   ctx.imageSmoothingEnabled = true; ctx.drawImage(dark, 0, 0, cw, ch);
 
   // Light itself
   ctx.globalCompositeOperation = 'lighter';
   const spot = (img, x, y, r, a) => { ctx.globalAlpha = clamp(a, 0, 1); ctx.drawImage(img, x * S - camPx - r * S, y * S - r * S, r * 2 * S, r * 2 * S); };
-  for (const v of vigil) spot(warm, v.x, v.y, v.r * (still ? 1 : 1 + .04 * Math.sin(t * 1.3 + v.x)), v.a);
+  vigil.forEach((v, i) => { const more = i === BELEN ? cradle : 0; spot(warm, v.x, v.y, v.r * (1 + more * .85) * (still ? 1 : 1 + .04 * Math.sin(t * 1.3 + v.x)), v.a - more * .3); });
   for (const i of shown) {
     const w = WINDOWS[i], o = openness(i, now); if (!o) continue;
     const burst = still ? 0 : Math.max(0, 1 - (now - litAt[i]) / 1400), flick = still ? 0 : .025 * Math.sin(t * 5 + i) + .02 * Math.sin(t * 8.3 + i * 2);
@@ -246,6 +274,10 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   moveCamera(now, dt); runFinale(now);
   warmth += (lit / TOTAL - warmth) * (motion.matches ? 1 : 1 - Math.exp(-dt * 2.2));
+  const bright = finale ? clamp((now - finale.at) / 1000 / (ROUND_SECONDS * ROUNDS), 0, 1) : blessed ? 1 : 0;
+  cradle += (bright - cradle) * (1 - Math.exp(-dt * 1.6));
+  const show = finale?.round === ROUNDS - 1 || (endingAt && now - endingAt < SHOW * 1000);
+  if (show && !motion.matches && rockets.length < 3 && now - (rockets.at(-1)?.at ?? 0) > 1150) launch(now);
   draw(now);
 }
 
@@ -312,17 +344,36 @@ function runFinale(now) {
   if (t < 0 || round === finale.round) return;
   finale.round = round;
   if (round < ROUNDS) setMode(['chase', 'twinkle', 'fade'][round], now);
-  else { finale = null; setMode('steady', now); say(ENDING); }
+  else { const free = finale.free; finale = null; setMode('steady', now); goToBelen(now, free); }
 }
-function stopFinale() { clearTimeout(finaleTimer); finaleTimer = 0; finale = null; stopTune(); setMode('steady'); }
+// The tune is over: from the family's window back to the belén, where the last line is said.
+function goToBelen(now, free) {
+  const walk = !free && !drag, wait = motion.matches || !walk ? .3 : STROLL_BACK;
+  endingAt = now; blessed = true;
+  playBells(wait - .3); bellAt = now + (wait - .3) * 1000;
+  if (walk) glideTo(vigil[BELEN].x - viewW / 2, STROLL_BACK * 1000);
+  endingTimer = setTimeout(() => say(ENDING), wait * 1000);
+}
+function stopFinale() { clearTimeout(finaleTimer); clearTimeout(endingTimer); finaleTimer = 0; finale = null; endingAt = 0; bellAt = 0; blessed = false; rockets.length = 0; stopTune(); setMode('steady'); }
 function reset() {
   clearTimeout(cascade); cascade = 0; takeOver(); stopFinale(); floating.length = 0;
   noteOf.fill(-1); lit = 0; say(INTRO); goHome(1100); refresh();
 }
 
 /* ---------- input ---------- */
+function streetPoint(px, py) {
+  const box = canvas.getBoundingClientRect(), u = STREET_H / box.height;
+  return { u, x: cam + (px - box.left) * u, y: (py - box.top) * u };
+}
+// A window itself comes first, then whoever is standing in the street, then the space around a window.
+function touched(px, py) {
+  const { x, y } = streetPoint(px, py), on = WINDOWS.findIndex(w => Math.abs(x - w.x) <= w.w / 2 && y >= w.y && y <= w.y + w.h);
+  if (on >= 0) return { window: on };
+  const who = lifeAt(x, y, performance.now() / 1000, motion.matches);
+  return who ? { who } : { window: windowAt(px, py) };
+}
 function windowAt(px, py) {
-  const box = canvas.getBoundingClientRect(), u = STREET_H / box.height, x = cam + (px - box.left) * u, y = (py - box.top) * u;
+  const { u, x, y } = streetPoint(px, py);
   let best = -1, score = Infinity;
   WINDOWS.forEach((w, i) => {
     const pad = 10, hw = Math.max(w.w / 2 + pad, 24 * u), hh = Math.max(w.h / 2 + pad, 24 * u);
@@ -337,7 +388,7 @@ canvas.addEventListener('pointerdown', e => {
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lastX: e.clientX, lastT: e.timeStamp, moved: false }; 
 });
 canvas.addEventListener('pointermove', e => {
-  if (!drag) { if (e.pointerType === 'mouse') canvas.style.cursor = windowAt(e.clientX, e.clientY) >= 0 ? 'pointer' : 'grab'; return; }
+  if (!drag) { if (e.pointerType === 'mouse') { const t = touched(e.clientX, e.clientY); canvas.style.cursor = t.who || t.window >= 0 ? 'pointer' : 'grab'; } return; }
   if (e.pointerId !== drag.id) return;
   if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 9) { drag.moved = true; drag.lastX = e.clientX; drag.lastT = e.timeStamp; takeOver(); canvas.style.cursor = 'grabbing'; return; }
   if (!drag.moved) return;
@@ -350,7 +401,9 @@ function release(e, cancelled) {
   if (d.moved) { if (cancelled || e.timeStamp - d.lastT > 90 || motion.matches) velocity = 0; return; }
   if (cancelled) return;
   velocity = 0; unlock();
-  const i = windowAt(e.clientX, e.clientY); if (i < 0) return;
+  const { who, window: i } = touched(e.clientX, e.clientY);
+  if (who) { if (!cascade) { poke(who.name, performance.now() / 1000); if (!finale) playCall(who.name); say(who.line); } return; }
+  if (i < 0) return;
   if (pending >= 0) { pending = -1; glide = null; }
   if (!cascade) light(i);
 }

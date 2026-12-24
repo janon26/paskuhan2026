@@ -1,11 +1,11 @@
 // Whoever is out on the street tonight: the taho vendor, the Angkas ride home, the dogs, and the church clock.
-import { box, dot, oval, line, poly, curve, fur, TAU } from './draw.js';
+import { box, dot, oval, line, poly, curve, fur, glow, TAU } from './draw.js';
 
 const INK = '#3a2a2c';
 const shadow = (c, w) => oval(c, 0, 1, w, w * .13, 'rgba(50,30,60,.3)');
 
 /* ---------- the taho vendor ---------- */
-function vendor(c, t) {
+function vendor(c, t, calling) {
   const skin = '#b87a50', shirt = '#5f9fa8', sway = Math.sin(t * 1.3) * .035, bob = Math.sin(t * 2.6) * .6;
   shadow(c, 62);
   for (const q of [-1, 1]) { line(c, [q * 6, -36, q * 7, -5], skin, 7); oval(c, q * 8.4, -1.8, 7.4, 2.6, '#c8564c'); }
@@ -30,7 +30,7 @@ function vendor(c, t) {
   c.beginPath(); c.moveTo(-11.5, -112); c.quadraticCurveTo(-10, -126, 0, -126); c.quadraticCurveTo(10, -126, 11.5, -112); c.closePath(); c.fillStyle = '#ecd08e'; c.fill(); // a buri hat
   oval(c, 0, -112, 22, 4.6, '#d8b56c'); oval(c, 0, -113, 21, 3.6, '#f0d898'); poly(c, [-11.6, -113, -11, -117.6, 11, -117.6, 11.6, -113], '#b8463d');
   for (const q of [-1, 1]) { c.beginPath(); c.arc(q * 4.6, -104.8, 2, Math.PI + .2, -.2); c.strokeStyle = '#4a2c25'; c.lineWidth = 1.2; c.lineCap = 'round'; c.stroke(); dot(c, q * 7.2, -102, 2, 'rgba(236,104,88,.35)'); }
-  const call = Math.max(0, Math.sin(t * .9)); oval(c, 0, -101.6, 2.2 + call * .5, 1.7 + call * 1.7, '#7c3230');         // "Tahooo!"
+  const call = calling ? 1.5 : Math.max(0, Math.sin(t * .9)); oval(c, 0, -101.6, 2.2 + call * .5, 1.7 + call * 1.7, '#7c3230');         // "Tahooo!"
   c.restore();
 }
 
@@ -164,15 +164,45 @@ export function dogsAt(t, still) {
   if (still) return [{ x: 1905, y: 572, flip: 1, run: 0, way: 0 }, { x: 1995, y: 600, flip: -1, run: 0, way: 0 }];
   return [{ ...runner(t, 0), y: 572 }, { ...runner(t, .42), y: 602 }];
 }
+
+/* ---------- tapping them ---------- */
+const SLEEPER = { x: 324, y: 562 }, JEEP = { x: 2755, y: 592 };
+const LINES = {
+  vendor: 'Tahoooo! Still warm, with extra sago.',
+  angkas: 'First prize at the office party. She is not letting go of that box.',
+  tall: 'He has run past the church forty times tonight.',
+  round: 'He is also running. In his own way.',
+  shihTzu: 'Her whole tail is a nub, and all of it is wagging.',
+  sleeper: 'Shh. He ate well tonight.',
+  jeepney: 'Pauwi na. There is always room for one more.',
+};
+const pokedAt = {};
+// Who is under this point? Boxes are left, right and height around each one's feet, front to back.
+export function lifeAt(x, y, t, still, pad = 6) {
+  const [tall, round] = dogsAt(t, still);
+  const boxes = [['shihTzu', SHIH_TZU, 32, 32, 48], ['round', round, 40, 40, 46], ['tall', tall, 44, 44, 70], ['angkas', ANGKAS, 54, 62, 114], ['vendor', VENDOR, 68, 68, 128], ['sleeper', SLEEPER, 40, 42, 28], ['jeepney', JEEP, 126, 126, 168]];
+  const hit = boxes.find(([, at, l, r, h]) => x > at.x - l - pad && x < at.x + r + pad && y > at.y - h - pad && y < at.y + 6 + pad);
+  return hit ? { name: hit[0], line: LINES[hit[0]] } : null;
+}
+export function poke(name, t) { pokedAt[name] = t; }
+const since = (name, t) => name in pokedAt ? t - pokedAt[name] : Infinity;
+
 export function drawLife(c, left, right, t, still) {
-  const at = (x, y, s, draw) => { if (x < left - 90 || x > right + 90) return; c.save(); c.translate(x, y); c.scale(s, s); draw(); c.restore(); };
+  const at = (x, y, s, draw) => { if (x < left - 140 || x > right + 140) return; c.save(); c.translate(x, y); c.scale(s, s); draw(); c.restore(); };
+  const hop = name => { const q = since(name, t) / .45; return still || q >= 1 ? 0 : Math.sin(q * Math.PI) * 7; };
   const [tall, round] = dogsAt(t, still), clock = still ? 0 : t;
   at(CLOCK.x, CLOCK.y, 1, () => clockHands(c, new Date()));
-  at(VENDOR.x, VENDOR.y, 1, () => vendor(c, clock));
-  at(ANGKAS.x, ANGKAS.y, 1, () => angkas(c, clock));
-  at(tall.x, tall.y, 1, () => { c.scale(tall.flip, 1); tallDog(c, tall.way / 13, tall.run); });
-  at(round.x, round.y, 1, () => { c.scale(round.flip, 1); roundDog(c, round.way / 7, round.run); });
-  at(SHIH_TZU.x, SHIH_TZU.y, 1.1, () => shihTzu(c, clock));
+  const beam = since('jeepney', t); if (beam < 1.6) at(2867, 530, 1, () => glow(c, 0, 0, 62, '255,240,190', .9 * Math.sin(Math.min(1, beam / 1.6) * Math.PI)));
+  at(VENDOR.x, VENDOR.y - hop('vendor'), 1, () => vendor(c, clock, since('vendor', t) < 1));
+  at(ANGKAS.x, ANGKAS.y - hop('angkas'), 1, () => angkas(c, clock));
+  at(tall.x, tall.y - hop('tall'), 1, () => { c.scale(tall.flip, 1); tallDog(c, tall.way / 13, tall.run); });
+  at(round.x, round.y - hop('round'), 1, () => { c.scale(round.flip, 1); roundDog(c, round.way / 7, round.run); });
+  at(SHIH_TZU.x, SHIH_TZU.y - hop('shihTzu'), 1.1, () => shihTzu(c, clock));
+  const nap = since('sleeper', t);
+  if (nap < 3) at(SLEEPER.x - 30, SLEEPER.y - 24, 1, () => { for (let i = 0; i < 3; i++) { // z z z
+    const q = still ? .3 + i * .2 : (nap - i * .45) / 1.8; if (q <= 0 || q >= 1) continue;
+    const x = -6 - q * 12 + (still ? 0 : Math.sin(q * 6) * 3), y = -q * 40, z = 3 + q * 3;
+    c.globalAlpha = Math.sin(q * Math.PI); line(c, [x - z, y - z, x + z, y - z, x - z, y + z, x + z, y + z], '#fff0c4', 1.8); } c.globalAlpha = 1; });
 }
 // Soft pools of light, so nobody is lost in the dark before the windows are lit.
 export const lifeLights = (t, still) => [[VENDOR.x, 525, 95], [ANGKAS.x, 540, 95], [SHIH_TZU.x, 566, 62], ...dogsAt(t, still).map(d => [d.x, d.y - 25, 66])];

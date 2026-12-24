@@ -23,7 +23,7 @@ Then open http://localhost:8000.
 | `site/js/audio.js` | The square-wave beep |
 | `site/js/scenes.js` | The drawing behind each window |
 | `site/js/street.js` | Houses, church, belén, plaza and light strings |
-| `site/js/life.js` | The taho vendor, the Angkas ride, the dogs and the church clock |
+| `site/js/life.js` | The taho vendor, the Angkas ride, the dogs and the church clock, and what they say when tapped |
 | `site/js/main.js` | Tapping, swiping, lights and the finale |
 
 Every push to `main` publishes the `site` folder to GitHub Pages.

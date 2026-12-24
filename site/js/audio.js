@@ -64,6 +64,44 @@ export function playTune(delay) {
   }
 }
 
+// The church bells, on notes from the tune. They stop whenever the tune would.
+export function playBells(delay) {
+  stopTune();
+  if (!ctx) return;
+  tuneBus = ctx.createGain();
+  tuneBus.connect(master);
+  [392, 293.66, 392, 493.88, 392].forEach((freq, i) => {
+    for (const [ratio, peak, fade] of [[.5, .05, 1.5], [1, .06, 1.1], [2, .03, .6], [3, .014, .3]]) tone('sine', [freq * ratio], ctx.currentTime + delay + i * 1.5, peak, fade, tuneBus, 4.5);
+  });
+}
+
+// One soft voice that slides through the given pitches, then fades.
+function tone(type, freqs, when, peak, fade, out, length) {
+  const osc = ctx.createOscillator(), env = ctx.createGain(), hold = length ? 0 : fade;
+  const end = when + (length ?? fade * 2 + .3);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freqs[0], when);
+  freqs.slice(1).forEach((f, i) => osc.frequency.linearRampToValueAtTime(f, when + fade * (i + 1) / (freqs.length - 1)));
+  env.gain.setValueAtTime(0, when);
+  env.gain.linearRampToValueAtTime(peak, when + .012);
+  env.gain.setTargetAtTime(0, when + .012 + hold, length ? fade : .05);
+  osc.connect(env); env.connect(out);
+  osc.start(when); osc.stop(end);
+}
+
+// What each character says when tapped: [voice, pitches, start, loudness, length].
+const CALLS = {
+  vendor: [['triangle', [330, 392], 0, .15, .16], ['triangle', [392, 440, 392, 330], .24, .16, .75]],
+  angkas: [['triangle', [740], 0, .12, .07], ['triangle', [740], .17, .12, .1]],
+  tall: [['sawtooth', [520, 260], 0, .1, .08], ['sawtooth', [500, 240], .22, .09, .08]],
+  round: [['sawtooth', [300, 150], 0, .13, .1]],
+  shihTzu: [['sawtooth', [880, 520], 0, .07, .06], ['sawtooth', [920, 560], .15, .06, .05]],
+  jeepney: [['triangle', [392], 0, .1, .13], ['triangle', [494], 0, .1, .13], ['triangle', [392], .22, .1, .34], ['triangle', [494], .22, .1, .34]],
+};
+export function playCall(name) {
+  if (ctx) for (const [type, freqs, at, peak, fade] of CALLS[name] ?? []) tone(type, freqs, ctx.currentTime + .01 + at, peak, fade, master);
+}
+
 export function stopTune() {
   if (!tuneBus) return;
   const bus = tuneBus;
