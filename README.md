@@ -2,7 +2,7 @@
 
 A phone-first Filipino Christmas street. Tap a window and it glows, its string lights switch on, a short story appears and one note of *We Wish You a Merry Christmas* beeps, like the singing Christmas lights of the late 1990s. Light all thirty and the whole tune plays.
 
-**Open it:** https://janon26.github.io/pasko2026/
+**Open it:** https://janon26.github.io/paskuhan2026/
 
 ## Run it locally
 
