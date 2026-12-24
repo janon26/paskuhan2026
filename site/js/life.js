@@ -1,4 +1,4 @@
-// Whoever is out on the street tonight: the taho vendor, the dogs, and the church clock.
+// Whoever is out on the street tonight: the taho vendor, the Angkas ride home, the dogs, and the church clock.
 import { box, dot, oval, line, poly, curve, fur, TAU } from './draw.js';
 
 const INK = '#3a2a2c';
@@ -31,6 +31,58 @@ function vendor(c, t) {
   oval(c, 0, -112, 22, 4.6, '#d8b56c'); oval(c, 0, -113, 21, 3.6, '#f0d898'); poly(c, [-11.6, -113, -11, -117.6, 11, -117.6, 11.6, -113], '#b8463d');
   for (const q of [-1, 1]) { c.beginPath(); c.arc(q * 4.6, -104.8, 2, Math.PI + .2, -.2); c.strokeStyle = '#4a2c25'; c.lineWidth = 1.2; c.lineCap = 'round'; c.stroke(); dot(c, q * 7.2, -102, 2, 'rgba(236,104,88,.35)'); }
   const call = Math.max(0, Math.sin(t * .9)); oval(c, 0, -101.6, 2.2 + call * .5, 1.7 + call * 1.7, '#7c3230');         // "Tahooo!"
+  c.restore();
+}
+
+/* ---------- an Angkas home from the office Christmas party, with first prize ---------- */
+const FONT = '"Trebuchet MS", "Avenir Next", Roboto, sans-serif';
+function words(c, text, x, y, size, col, max) { c.fillStyle = col; c.font = `700 ${size}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(text, x, y, max); }
+function wheel(c, x) { dot(c, x, -16, 16, '#3b333f'); dot(c, x, -16, 11, '#cfd6dc'); dot(c, x, -16, 9, '#544a59'); for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + .3; line(c, [x, -16, x + Math.cos(a) * 9.5, -16 + Math.sin(a) * 9.5], '#cfd6dc', 1.5); } dot(c, x, -16, 3, '#eef1f3'); }
+function helmeted(c, x, y, skin, col, band, grin) {
+  box(c, x - 4, y + 5, 7.6, 13, skin, 3); dot(c, x, y, 10.6, skin);
+  c.beginPath(); c.arc(x - .8, y - 1.6, 12.8, Math.PI * .8, -Math.PI * .1); c.quadraticCurveTo(x + 3, y - 7.4, x - 5.4, y - 4.6); c.quadraticCurveTo(x - 8, y + 1, x - 7.6, y + 7); c.closePath(); c.fillStyle = col; c.fill();
+  c.beginPath(); c.arc(x - .8, y - 1.6, 10.6, Math.PI * 1.12, -Math.PI * .24); c.strokeStyle = band; c.lineWidth = 2.2; c.lineCap = 'round'; c.stroke();
+  line(c, [x - 7.4, y + 5, x - 2.6, y + 10.2], '#4a3f4c', 1.3);
+  for (const q of [-1, 1]) { c.beginPath(); c.arc(x + 3 + q * 4, y + 1.4, 1.9, Math.PI + .2, -.2); c.strokeStyle = '#4a2c25'; c.lineWidth = 1.2; c.stroke(); dot(c, x + 3 + q * 5.6, y + 4.2, 1.9, 'rgba(236,104,88,.38)'); }
+  c.beginPath(); c.arc(x + 3, y + 4.2, grin ? 3.5 : 2.4, .1, Math.PI - .1); if (grin) { c.closePath(); c.fillStyle = '#fffaf0'; c.fill(); c.lineWidth = .8; } c.stroke();
+}
+function airFryer(c, sway) { // a box nearly as big as she is
+  box(c, -27, -104, 56, 57, '#a9764a', 2); box(c, -27, -104, 56, 55, '#e2b47c', 2); box(c, -27, -104, 56, 7, '#efc994', 2);
+  box(c, -4, -103, 30, 7.4, '#f7cf5a', 1.6); words(c, '1ST PRIZE', 11, -97.3, 5.6, '#8c3a2c', 27);
+  box(c, -5, -94, 31, 42, '#fff8e8', 2);
+  box(c, 1, -91, 19, 23, '#4a4552', 6); oval(c, 10.5, -86.6, 6.2, 2.4, '#7d7788'); dot(c, 10.5, -86.6, 1.3, '#8fe0c0'); box(c, 3, -81.4, 15, 11, '#5f5968', 3); box(c, 7.6, -78.6, 5.8, 5, '#d9dde2', 1.6);
+  words(c, 'AIR', 10.5, -60.2, 8.4, '#c2453d', 28); words(c, 'FRYER', 10.5, -53.6, 8.4, '#c2453d', 28);
+  box(c, -17.5, -104, 7, 57, '#d93a45', 0); box(c, -17.5, -104, 2, 57, '#ee6a6c', 0);
+  for (const q of [-1, 1]) curve(c, -14, -105, -14 + q * 3, -99, -14 + q * 8 + sway * 2, -91 + q, '#d93a45', 3.4);          // ribbon ends
+  for (const q of [-1, 1]) { c.beginPath(); c.moveTo(-14, -105); c.bezierCurveTo(-14 + q * 4, -118, -14 + q * 17, -117, -14 + q * 14, -107); c.quadraticCurveTo(-14 + q * 10, -101, -14, -105); c.fillStyle = '#e84b52'; c.fill(); oval(c, -14 + q * 8.4, -108.6, 3, 2.4, '#b02a35', -q * .5); }
+  box(c, -17, -108.4, 6, 6.4, '#f27478', 2);
+}
+function angkas(c, t) {
+  const blue = '#2f8fd0', navy = '#27476f', skin = '#d79c70', skin2 = '#b87a50', bob = Math.sin(t * 2.7) * .5, sway = Math.sin(t * 1.9);
+  c.save(); c.translate(8, 0); shadow(c, 78); c.restore();
+  wheel(c, -46); wheel(c, 62);
+  c.save(); c.translate(0, bob);
+  line(c, [48, -64, 55, -40, 62, -16], '#9aa5b0', 4.4); line(c, [-46, -16, -10, -20], '#8993a0', 5); line(c, [-52, -12, -20, -15], '#c3cbd2', 5.4);   // fork, swing arm, exhaust
+  box(c, -14, -33, 34, 20, '#6d7480', 5); for (const y of [-28, -23, -18]) line(c, [-9, y, 11, y], '#a2aab4', 1.4);
+  c.beginPath(); c.moveTo(-64, -50); c.lineTo(14, -46); c.quadraticCurveTo(34, -28, 45, -60); c.lineTo(57, -60); c.quadraticCurveTo(56, -28, 40, -20); c.quadraticCurveTo(18, -18, 4, -31); c.lineTo(-40, -35); c.closePath(); c.fillStyle = blue; c.fill();
+  curve(c, -54, -46, -20, -38, 8, -37, '#bfe3f7', 2.4); c.beginPath(); c.arc(62, -16, 19, -2.5, -.5); c.strokeStyle = navy; c.lineWidth = 4; c.lineCap = 'butt'; c.stroke();
+  box(c, -58, -52, 98, 7, '#3b333f', 3.5); dot(c, -62, -47, 3.4, '#ef5b50');
+  words(c, 'ANGKAS', 25, -25.4, 6.4, '#ffffff', 26);
+  // the driver
+  c.save(); c.translate(3.5, 0);
+  line(c, [34, -48, 50, -43, 45, -21], '#4a5270', 9); oval(c, 48, -18.6, 7, 3.2, '#3b333f');
+  c.beginPath(); c.moveTo(24, -47); c.quadraticCurveTo(22, -84, 36, -85); c.quadraticCurveTo(48, -84, 46, -47); c.closePath(); c.fillStyle = blue; c.fill(); box(c, 29, -59, 17, 3, '#d8f06a', 1);
+  helmeted(c, 38, -98, skin2, blue, '#fffaf0'); c.restore();
+  // the winner
+  line(c, [-40, -49, -17, -42, -23, -19], '#54496b', 9); oval(c, -20, -16.6, 7, 3.2, '#c8564c');
+  c.beginPath(); c.moveTo(-49, -90); c.quadraticCurveTo(-63, -80, -57 - sway * 1.2, -64); c.quadraticCurveTo(-46, -66, -40, -84); c.closePath(); c.fillStyle = '#3a2723'; c.fill();
+  c.beginPath(); c.moveTo(-54, -48); c.quadraticCurveTo(-58, -84, -42, -85); c.quadraticCurveTo(-27, -84, -28, -48); c.closePath(); c.fillStyle = '#d8576a'; c.fill();
+  c.save(); c.translate(1, -47); c.scale(1.12, 1.16); c.translate(-1, 47); airFryer(c, sway); c.restore();
+  helmeted(c, -43, -98, skin, '#f2c14e', '#fff6dc', true);
+  line(c, [-45, -76, -36, -58], '#d8576a', 8); line(c, [-36, -58, -8, -56], skin, 5.8); line(c, [-36, -58, -28, -57.4], '#d8576a', 8); dot(c, -7, -56, 3.8, skin);  // hugging it tight
+  line(c, [43, -78, 45, -67], blue, 8); line(c, [45, -67, 51, -67], skin2, 5.4); line(c, [47, -64, 53, -70], '#3b333f', 3.6); dot(c, 51.4, -67.4, 3.6, skin2);
+  line(c, [50, -68, 47, -80], '#6d7480', 1.4); oval(c, 46.6, -82, 3, 4.2, '#cfe6f2', .2);
+  box(c, 53, -65, 8, 10, '#fff1bf', 3.5);
   c.restore();
 }
 
@@ -105,7 +157,7 @@ function clockHands(c, date) {
 }
 
 /* ---------- everyone in their place ---------- */
-const VENDOR = { x: 886, y: 584 }, SHIH_TZU = { x: 3440, y: 588 };
+const VENDOR = { x: 886, y: 584 }, ANGKAS = { x: 324, y: 600 }, SHIH_TZU = { x: 3440, y: 588 };
 const RUN = { x: 1960, reach: 300, pace: .36 };
 // Back and forth past the church, slowing into each turn.
 function runner(t, lag) {
@@ -121,9 +173,10 @@ export function drawLife(c, left, right, t, still) {
   const [tall, round] = dogsAt(t, still), clock = still ? 0 : t;
   at(CLOCK.x, CLOCK.y, 1, () => clockHands(c, new Date()));
   at(VENDOR.x, VENDOR.y, 1, () => vendor(c, clock));
+  at(ANGKAS.x, ANGKAS.y, 1, () => angkas(c, clock));
   at(tall.x, tall.y, 1, () => { c.scale(tall.flip, 1); tallDog(c, tall.way / 13, tall.run); });
   at(round.x, round.y, 1, () => { c.scale(round.flip, 1); roundDog(c, round.way / 7, round.run); });
   at(SHIH_TZU.x, SHIH_TZU.y, 1.1, () => shihTzu(c, clock));
 }
 // Soft pools of light, so nobody is lost in the dark before the windows are lit.
-export const lifeLights = (t, still) => [[VENDOR.x, 525, 95], [SHIH_TZU.x, 566, 62], ...dogsAt(t, still).map(d => [d.x, d.y - 25, 66])];
+export const lifeLights = (t, still) => [[VENDOR.x, 525, 95], [ANGKAS.x, 540, 95], [SHIH_TZU.x, 566, 62], ...dogsAt(t, still).map(d => [d.x, d.y - 25, 66])];
