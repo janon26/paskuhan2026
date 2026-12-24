@@ -88,3 +88,13 @@ export function parol(c, x, y, r, cols = ['#ef6f5e', '#f6c65b', '#6fb58a', '#f39
   }
   dot(c, x, y, r * .15, '#fff3cf');
 }
+// A fluffy blob: an oval edged with rounded tufts.
+export function fur(c, x, y, rx, ry, n, tuft, fill, rot = 0) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.beginPath();
+  c.moveTo(rx, 0);
+  for (let i = 1; i <= n; i++) { // soft, rounded tufts that all lean the same way
+    const a = i / n * TAU, m = (i - .3) / n * TAU, out = tuft * (i % 3 ? 1.7 : 2.4);
+    c.quadraticCurveTo(Math.cos(m) * (rx + out), Math.sin(m) * (ry + out), Math.cos(a) * rx, Math.sin(a) * ry);
+  }
+  c.closePath(); c.fillStyle = fill; c.fill(); c.restore();
+}

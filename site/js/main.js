@@ -3,6 +3,7 @@ import { SONG, BEAT, ROUNDS, ROUND_SECONDS } from './song.js';
 import { unlock, playNote, playTune, stopTune, setSound } from './audio.js';
 import { drawScene } from './scenes.js';
 import { STREET_W, STREET_H, BULB_COLORS, BELL, bulbs, parols, vigil, drawStreet, drawClosed, drawFar, drawSky } from './street.js';
+import { drawLife, lifeLights } from './life.js';
 import { opening, glow, oval, line, dot, random, TAU } from './draw.js';
 
 const $ = id => document.getElementById(id);
@@ -178,6 +179,7 @@ function draw(now) {
   tiles.forEach((el, i) => { const x = i * tilePx - camPx; if (x < cw && x + tilePx > 0) ctx.drawImage(el, x, 0); });
 
   const shown = []; WINDOWS.forEach((w, i) => { if (w.x + w.w > left && w.x - w.w < right) { shown.push(i); drawWindow(i, X, now); } });
+  ctx.save(); ctx.translate(-camPx, 0); ctx.scale(S, S); drawLife(ctx, cam, cam + viewW, t, still); ctx.restore();
 
   // Night: a small dark layer with soft holes where light falls, stretched over the street.
   const d = darkCtx, k = dark.width / cw * S, ox = -camPx * dark.width / cw;
@@ -192,6 +194,7 @@ function draw(now) {
     else hole(w.x, w.y + w.h / 2, w.w * .75, lit === 0 && i === 0 && !still ? .32 + .22 * Math.sin(t * 2) : .2);
   });
   for (const v of vigil) hole(v.x, v.y, v.r * 1.25, .85);
+  for (const [x, y, r] of lifeLights(t, still)) if (x > left && x < right) hole(x, y, r, .6);
   ctx.imageSmoothingEnabled = true; ctx.drawImage(dark, 0, 0, cw, ch);
 
   // Light itself

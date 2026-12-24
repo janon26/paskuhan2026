@@ -1,4 +1,4 @@
-import { box, dot, oval, line, poly, curve, vgrad, glow, crucifix, parol, rr, TAU } from './draw.js';
+import { box, dot, oval, line, poly, curve, vgrad, glow, crucifix, parol, fur, rr, TAU } from './draw.js';
 
 const SKIN = ['#d79c70', '#c78a5e', '#b87a50', '#dfa97e'];
 const HAIR = '#3a2723', GREY = '#d9d2cb';
@@ -158,15 +158,6 @@ function karaoke(c, x, y, w, h) {
 }
 
 // Pocho, stretched out along the ledge.
-function fur(c, x, y, rx, ry, n, tuft, fill, rot = 0) {
-  c.save(); c.translate(x, y); c.rotate(rot); c.beginPath();
-  c.moveTo(rx, 0);
-  for (let i = 1; i <= n; i++) { // soft, rounded tufts that all lean the same way
-    const a = i / n * TAU, m = (i - .3) / n * TAU, out = tuft * (i % 3 ? 1.7 : 2.4);
-    c.quadraticCurveTo(Math.cos(m) * (rx + out), Math.sin(m) * (ry + out), Math.cos(a) * rx, Math.sin(a) * ry);
-  }
-  c.closePath(); c.fillStyle = fill; c.fill(); c.restore();
-}
 function ledgeCat(c) {
   const coat = '#2c2220', soft = '#412f28', sheen = '#5f4538', face = '#1d181a';
   oval(c, 52, 83, 38, 2.4, 'rgba(70,35,30,.35)');
@@ -324,7 +315,7 @@ const SCENES = [
     arm(c, 34, 96, 66, 90, '#fbf1de', 1, 8);
   },
   (c, w, h) => { // Carolers
-    room(c, w, h, '#ffe2a2', '#e2975a'); crucifix(c, 66, 10, 30);
+    room(c, w, h, '#ffe2a2', '#e2975a');
     person(c, 26, 66, .98, { style: 'pig', shirt: '#e58a7c', sing: true }); person(c, 66, 60, 1.04, { style: 'kid', shirt: '#7fae8c', skin: 1, sing: true });
     person(c, 106, 67, .96, { style: 'long', shirt: '#7ea6cc', skin: 2, sing: true });
     c.beginPath(); c.arc(86, 98, 11, 0, TAU); c.strokeStyle = '#b98348'; c.lineWidth = 3; c.stroke();

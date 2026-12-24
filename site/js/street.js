@@ -1,5 +1,6 @@
 import { WINDOWS } from './windows.js';
 import { box, dot, oval, line, poly, curve, vgrad, glow, random, opening, cross, parol, rr, TAU } from './draw.js';
+import { CLOCK } from './life.js';
 
 export const STREET_W = 3790;
 export const STREET_H = 640;
@@ -167,7 +168,6 @@ function houseA(c) {
   box(c, 58, 342, 804, 12, '#7f5745', 4);
   for (const x of [72, 212, 372, 532, 692, 838]) box(c, x, 182, 10, 162, '#85594a', 2);
   roof(c, 40, 880, 182, 150, 770, 98);
-  cross(c, 460, 62, 34, '#f0dcae');
   opening(c, 'gate', 278, 368, 124, 152); c.fillStyle = '#f0dfbd'; c.fill();
   opening(c, 'gate', 286, 377, 108, 143); c.fillStyle = '#7a5241'; c.fill();
   for (const x of [292, 343]) for (const y of [438, 480]) box(c, x, y, 45, 34, '#8f644e', 4);
@@ -200,14 +200,14 @@ function church(c) {
   plaster(c, 1880, 156, 100, 366, '#efdfc6', '#cdb2a2', 21); stones(c, 1880, 300, 100, 222, 22);
   c.beginPath(); c.moveTo(1876, 158); c.bezierCurveTo(1880, 122, 1912, 116, 1922, 100); c.lineTo(1938, 100); c.bezierCurveTo(1948, 116, 1980, 122, 1984, 158); c.closePath(); c.fillStyle = vgrad(c, 100, 158, '#c08372', '#9c6058'); c.fill();
   box(c, 1872, 152, 116, 10, '#d9c0a4', 4); box(c, 1872, 300, 116, 10, '#d9c0a4', 4); cross(c, 1930, 46, 56, '#fbe6b0');
-  oval(c, 1930, 360, 23, 23, '#d9c0a4'); dot(c, 1930, 360, 19, '#fdf3dc'); for (let i = 0; i < 12; i++) dot(c, 1930 + Math.cos(i * TAU / 12) * 15, 360 + Math.sin(i * TAU / 12) * 15, 1.2, '#7a5a50'); line(c, [1930, 360, 1930, 347], '#6b4a42', 2); line(c, [1930, 360, 1922, 356], '#6b4a42', 2.4);
+  dot(c, CLOCK.x, CLOCK.y, CLOCK.r + 4.5, '#d9c0a4'); dot(c, CLOCK.x, CLOCK.y, CLOCK.r, '#fdf3dc'); for (let i = 0; i < 12; i++) dot(c, CLOCK.x + Math.cos(i * TAU / 12) * 19.4, CLOCK.y + Math.sin(i * TAU / 12) * 19.4, i % 3 ? 1.1 : 2, '#7a5a50'); // the hands are drawn live
   c.beginPath(); c.moveTo(1992, 522); c.lineTo(1992, 226); c.bezierCurveTo(2050, 222, 2046, 172, 2084, 164); c.bezierCurveTo(2112, 158, 2112, 134, 2145, 132); c.bezierCurveTo(2178, 134, 2178, 158, 2206, 164); c.bezierCurveTo(2244, 172, 2240, 222, 2298, 226); c.lineTo(2298, 522); c.closePath();
   c.fillStyle = vgrad(c, 130, 522, '#f5e8d0', '#e6d0b4', '#cfb3a2'); c.fill(); c.strokeStyle = '#d9bf9f'; c.lineWidth = 6; c.stroke();
   c.save(); c.clip(); stones(c, 1992, 226, 306, 296, 23); c.restore();
   // The main cross
   box(c, 2131, 118, 28, 16, '#e2caa6', 4); cross(c, 2145, 26, 96, '#ffeab4', 12); cross(c, 2145, 31, 86, '#fff6da', 5);
-  // Rose window with a cross in its tracery
-  dot(c, 2145, 192, 31, '#d9bf9f'); dot(c, 2145, 192, 26, '#8d8fae'); for (let i = 0; i < 8; i++) { const a = (i + .5) * TAU / 8; dot(c, 2145 + Math.cos(a) * 16, 192 + Math.sin(a) * 16, 6.6, ['#d9a1a0', '#e7cf95', '#9cc0ad', '#a9bcd8'][i % 4]); } cross(c, 2145, 172, 42, '#f7e7c0', 5);
+  // Rose window
+  dot(c, 2145, 192, 31, '#d9bf9f'); dot(c, 2145, 192, 26, '#8d8fae'); for (let i = 0; i < 8; i++) { const a = (i + .5) * TAU / 8; dot(c, 2145 + Math.cos(a) * 16, 192 + Math.sin(a) * 16, 6.6, ['#d9a1a0', '#e7cf95', '#9cc0ad', '#a9bcd8'][i % 4]); } dot(c, 2145, 192, 6.4, '#f7e7c0');
   for (const x of [2004, 2062, 2214, 2272]) { box(c, x, 236, 15, 286, '#efdcc0', 3); box(c, x - 4, 230, 23, 9, '#d9bf9f', 3); box(c, x - 4, 508, 23, 14, '#d0b397', 3); }
   box(c, 1992, 358, 306, 9, '#dcc4a4', 3);
   for (const x of [2046, 2244]) { opening(c, 'arch', x - 13, 410, 26, 58); c.fillStyle = '#bfa08e'; c.fill(); dot(c, x, 430, 5, '#f7ead2'); poly(c, [x - 4, 435, x + 4, 435, x + 8, 464, x - 8, 464], x < 2145 ? '#a9bcd8' : '#f1e3cb'); }
@@ -240,9 +240,9 @@ function houseE(c) {
 function houseF(c) {
   planks(c, 3070, 186, 610, 162, '#d8a386', '#bb816e'); plaster(c, 3062, 346, 626, 176, '#f2e0c0', '#d9b99c', 51); stones(c, 3062, 346, 626, 176, 52);
   box(c, 3054, 340, 642, 12, '#8a5545', 4); for (const x of [3070, 3212, 3370, 3528, 3670]) box(c, x, 188, 10, 152, '#94594a', 2);
-  roof(c, 3046, 3704, 184, 3130, 3620, 102, '#9c564c'); cross(c, 3375, 66, 34, '#f0dcae');
+  roof(c, 3046, 3704, 184, 3130, 3620, 102, '#9c564c');
   opening(c, 'gate', 3568, 384, 92, 138); c.fillStyle = '#f0dfbd'; c.fill(); opening(c, 'gate', 3576, 393, 76, 129); c.fillStyle = '#7a4a3e'; c.fill();
-  for (const x of [3582, 3617]) box(c, x, 446, 29, 66, '#92604e', 4); cross(c, 3614, 408, 28, '#f0dcae'); dot(c, 3610, 474, 2.6, '#f0d08a');
+  for (const x of [3582, 3617]) box(c, x, 446, 29, 66, '#92604e', 4); dot(c, 3610, 474, 2.6, '#f0d08a');
   pot(c, 3222, 522, 1.1, '#6f8f8b', '#ffd9cf'); pot(c, 3554, 522, 1); pot(c, 3674, 522, 1);
 }
 function jeepney(c) {
