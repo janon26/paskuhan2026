@@ -181,7 +181,7 @@ function ledgeCat(c) {
   for (let i = 0; i <= 4; i++) fur(c, 40 - i * 1.6, 77 + i * 2.6, 4.8, 4.2, 8, .7, coat, i * .3); // the other hangs down
   oval(c, 33.6, 89, 4.4, 3.6, soft); for (const x of [31.8, 34.4]) line(c, [x, 89.6, x, 91.6], face, .9);
   c.save(); c.translate(33, 61); c.rotate(-.08);
-  fur(c, 0, 5.4, 17.6, 13, 17, 2.2, sheen); fur(c, 0, 5, 17, 12.6, 17, 2.1, soft); // the ruff
+  fur(c, 0, 3.6, 15.6, 11.6, 17, 1.7, '#49362d'); fur(c, 0, 3.3, 15.1, 11.2, 17, 1.6, '#352722'); // the ruff
   for (const q of [-1, 1]) { poly(c, [q * 13.4, -2, q * 12.2, -16, q * 3, -9], coat); line(c, [q * 12.6, -7, q * 12, -15.4, q * 6.4, -10.6], coat, 1.8); poly(c, [q * 11, -7, q * 11, -12.8, q * 6.8, -9.2], soft); for (const d of [0, 2]) line(c, [q * 10, -7 + d, q * 14.4, -8.6 + d * 1.4], sheen, .6); }
   fur(c, 0, 0, 13.6, 11, 17, 1.4, coat); oval(c, 0, 1.6, 10.8, 9, face);
   for (const q of [-1, 1]) {
