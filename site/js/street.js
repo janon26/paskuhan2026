@@ -276,7 +276,7 @@ const PIECES = [
 const AFTER = [
   [1170, 1560, c => { awningTop(c, WINDOWS[11], '#fbeed4', '#d9776a'); awningTop(c, WINDOWS[12], '#fbeed4', '#9a78ac'); }],
   [2440, 2660, c => { awningTop(c, WINDOWS[20], '#fbeed4', '#7fae9a'); }],
-  [1060, 1240, c => dog(c, 1152, 562)], [460, 500, c => cat(c, 478, 526)], [3680, 3730, c => cat(c, 3706, 526)], [2600, 2880, jeepney],
+  [230, 420, c => dog(c, 324, 562)], [460, 500, c => cat(c, 478, 526)], [3680, 3730, c => cat(c, 3706, 526)], [2600, 2880, jeepney],
 ];
 
 export function drawStreet(c, x0, x1) {

@@ -153,7 +153,7 @@ function clockHands(c, date) {
 }
 
 /* ---------- everyone in their place ---------- */
-const VENDOR = { x: 886, y: 584 }, ANGKAS = { x: 324, y: 600 }, SHIH_TZU = { x: 3440, y: 588 };
+const VENDOR = { x: 886, y: 584 }, ANGKAS = { x: 1152, y: 600 }, SHIH_TZU = { x: 3440, y: 588 };
 const RUN = { x: 1960, reach: 300, pace: .36 };
 // Back and forth past the church, slowing into each turn.
 function runner(t, lag) {
