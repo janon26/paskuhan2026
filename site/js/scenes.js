@@ -181,9 +181,10 @@ function ledgeCat(c) {
   for (let i = 0; i <= 4; i++) fur(c, 40 - i * 1.6, 77 + i * 2.6, 4.8, 4.2, 8, .7, coat, i * .3); // the other hangs down
   oval(c, 33.6, 89, 4.4, 3.6, soft); for (const x of [31.8, 34.4]) line(c, [x, 89.6, x, 91.6], face, .9);
   c.save(); c.translate(33, 61); c.rotate(-.08);
-  fur(c, 0, 3.6, 15.6, 11.6, 17, 1.7, '#49362d'); fur(c, 0, 3.3, 15.1, 11.2, 17, 1.6, '#352722'); // the ruff
-  for (const q of [-1, 1]) { poly(c, [q * 13.4, -2, q * 12.2, -16, q * 3, -9], coat); line(c, [q * 12.6, -7, q * 12, -15.4, q * 6.4, -10.6], coat, 1.8); poly(c, [q * 11, -7, q * 11, -12.8, q * 6.8, -9.2], soft); for (const d of [0, 2]) line(c, [q * 10, -7 + d, q * 14.4, -8.6 + d * 1.4], sheen, .6); }
-  fur(c, 0, 0, 13.6, 11, 17, 1.4, coat); oval(c, 0, 1.6, 10.8, 9, face);
+  fur(c, 1, 11, 8.5, 6.5, 11, 1.2, '#352722'); // chest fluff, only under the chin
+  for (const q of [-1, 1]) { poly(c, [q * 13.4, -2, q * 12.2, -16, q * 3, -9], coat); line(c, [q * 12.6, -7, q * 12, -15.4, q * 6.4, -10.6], coat, 1.8); poly(c, [q * 11, -7, q * 11, -12.8, q * 6.8, -9.2], soft); }
+  oval(c, 0, .4, 13.6, 11.2, coat); for (const q of [-1, 1]) poly(c, [q * 13, 1, q * 14.6, 5.4, q * 12, 5.2, q * 12, 8.4, q * 7, 9], coat); c.beginPath(); c.ellipse(0, .4, 13.4, 11.2, 0, .12 * Math.PI, .88 * Math.PI); c.strokeStyle = '#49362d'; c.lineWidth = .6; c.stroke(); // smooth sides, two small cheek tufts
+  oval(c, 0, 1.4, 10.6, 8.8, face);
   for (const q of [-1, 1]) {
     dot(c, q * 5.6, -.4, 3.7, '#8a5a1c'); dot(c, q * 5.6, -.4, 3.3, '#eab03a'); dot(c, q * 5.6, -.4, 2.35, '#171215'); dot(c, q * 5.6 + .9, -1.4, .95, '#fffbe8');
     for (const d of [-1, 1.4]) line(c, [q * 5, 6 + d * .6, q * 16.5, 5.6 + d * 1.9], 'rgba(255,240,220,.6)', .5);
