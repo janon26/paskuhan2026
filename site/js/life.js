@@ -75,7 +75,10 @@ function angkas(c, t) {
   helmeted(c, -18, -98, skin, '#f2c14e', '#fff6dc', true);
   line(c, [-18, -48, 3, -41, -3, -19], '#54496b', 8.6); oval(c, 0, -16.6, 6.8, 3.2, '#c8564c');
   c.save(); c.translate(-25, -40); c.rotate(-.05); airFryer(c, sway); c.restore();
-  line(c, [-18, -78, -10, -64], '#c94a5e', 7.6); line(c, [-10, -64, -12, -47], skin, 5.4); line(c, [-10, -64, -10.6, -59], '#c94a5e', 7.6); dot(c, -13, -45, 3.7, skin);
+  // her arm comes down over the box, elbow back, and holds it against her by the front edge
+  line(c, [-32, -58.5, -12, -50.5], skin, 6); dot(c, -10.4, -50, 4.1, skin);
+  for (const q of [-1.9, .5, 2.9]) line(c, [-9.4, -50.4 + q, -6.4, -49.8 + q], skin, 2.3);
+  line(c, [-19.5, -77.5, -32.5, -59.5, -25.5, -56.2], '#c94a5e', 8.4); line(c, [-24.6, -59.6, -26.6, -52.8], '#a93a4e', 1.3);
   c.restore();
 }
 
