@@ -35,8 +35,6 @@ function vendor(c, t) {
 }
 
 /* ---------- an Angkas home from the office Christmas party, with first prize ---------- */
-const FONT = '"Trebuchet MS", "Avenir Next", Roboto, sans-serif';
-function words(c, text, x, y, size, col, max) { c.fillStyle = col; c.font = `700 ${size}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(text, x, y, max); }
 function wheel(c, x) { dot(c, x, -16, 16, '#3b333f'); dot(c, x, -16, 11, '#cfd6dc'); dot(c, x, -16, 9, '#544a59'); for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + .3; line(c, [x, -16, x + Math.cos(a) * 9.5, -16 + Math.sin(a) * 9.5], '#cfd6dc', 1.5); } dot(c, x, -16, 3, '#eef1f3'); }
 function helmeted(c, x, y, skin, col, band, grin) {
   box(c, x - 4, y + 5, 7.6, 13, skin, 3); dot(c, x, y, 10.6, skin);
@@ -46,43 +44,38 @@ function helmeted(c, x, y, skin, col, band, grin) {
   for (const q of [-1, 1]) { c.beginPath(); c.arc(x + 3 + q * 4, y + 1.4, 1.9, Math.PI + .2, -.2); c.strokeStyle = '#4a2c25'; c.lineWidth = 1.2; c.stroke(); dot(c, x + 3 + q * 5.6, y + 4.2, 1.9, 'rgba(236,104,88,.38)'); }
   c.beginPath(); c.arc(x + 3, y + 4.2, grin ? 3.5 : 2.4, .1, Math.PI - .1); if (grin) { c.closePath(); c.fillStyle = '#fffaf0'; c.fill(); c.lineWidth = .8; } c.stroke();
 }
-function airFryer(c, sway) { // a box nearly as big as she is
-  box(c, -27, -104, 56, 57, '#a9764a', 2); box(c, -27, -104, 56, 55, '#e2b47c', 2); box(c, -27, -104, 56, 7, '#efc994', 2);
-  box(c, -4, -103, 30, 7.4, '#f7cf5a', 1.6); words(c, '1ST PRIZE', 11, -97.3, 5.6, '#8c3a2c', 27);
-  box(c, -5, -94, 31, 42, '#fff8e8', 2);
-  box(c, 1, -91, 19, 23, '#4a4552', 6); oval(c, 10.5, -86.6, 6.2, 2.4, '#7d7788'); dot(c, 10.5, -86.6, 1.3, '#8fe0c0'); box(c, 3, -81.4, 15, 11, '#5f5968', 3); box(c, 7.6, -78.6, 5.8, 5, '#d9dde2', 1.6);
-  words(c, 'AIR', 10.5, -60.2, 8.4, '#c2453d', 28); words(c, 'FRYER', 10.5, -53.6, 8.4, '#c2453d', 28);
-  box(c, -17.5, -104, 7, 57, '#d93a45', 0); box(c, -17.5, -104, 2, 57, '#ee6a6c', 0);
-  for (const q of [-1, 1]) curve(c, -14, -105, -14 + q * 3, -99, -14 + q * 8 + sway * 2, -91 + q, '#d93a45', 3.4);          // ribbon ends
-  for (const q of [-1, 1]) { c.beginPath(); c.moveTo(-14, -105); c.bezierCurveTo(-14 + q * 4, -118, -14 + q * 17, -117, -14 + q * 14, -107); c.quadraticCurveTo(-14 + q * 10, -101, -14, -105); c.fillStyle = '#e84b52'; c.fill(); oval(c, -14 + q * 8.4, -108.6, 3, 2.4, '#b02a35', -q * .5); }
-  box(c, -17, -108.4, 6, 6.4, '#f27478', 2);
+function airFryer(c, sway) { // the prize, boxed and ribboned: 34 wide, 32 tall, standing on (0, 0)
+  box(c, -17, -32, 34, 32, '#a9764a', 2); box(c, -17, -32, 34, 30.6, '#e2b47c', 2); box(c, -17, -32, 34, 5, '#efc994', 2);
+  box(c, -4, -24.5, 18, 20, '#fff8e8', 1.6);
+  box(c, -1, -22.5, 12, 15.6, '#4a4552', 4); oval(c, 5, -19.6, 3.9, 1.6, '#7d7788'); dot(c, 5, -19.6, .9, '#8fe0c0'); box(c, .4, -16, 9.2, 7.2, '#5f5968', 2); box(c, 3.2, -14.2, 3.6, 3.4, '#d9dde2', 1);
+  box(c, -11.6, -32, 4.6, 32, '#d93a45', 0); box(c, -11.6, -32, 1.4, 32, '#ee6a6c', 0);
+  for (const q of [-1, 1]) curve(c, -9.3, -32.5, -9.3 + q * 2, -29, -9.3 + q * 5 + sway, -24.5 + q * .6, '#d93a45', 2.2);          // ribbon ends
+  for (const q of [-1, 1]) { c.save(); c.translate(-9.3, -32.5); c.scale(q, 1); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(2.6, -8, 10.6, -7.4, 8.8, -1.2); c.quadraticCurveTo(6, 2.4, 0, 0); c.fillStyle = '#e84b52'; c.fill(); oval(c, 5.4, -2.4, 1.9, 1.5, '#b02a35', -.5); c.restore(); }
+  box(c, -11.3, -34.6, 4, 4.2, '#f27478', 1.4);
 }
 function angkas(c, t) {
   const blue = '#2f8fd0', navy = '#27476f', skin = '#d79c70', skin2 = '#b87a50', bob = Math.sin(t * 2.7) * .5, sway = Math.sin(t * 1.9);
-  c.save(); c.translate(8, 0); shadow(c, 78); c.restore();
-  wheel(c, -46); wheel(c, 62);
+  shadow(c, 60);
+  wheel(c, -38); wheel(c, 42);
   c.save(); c.translate(0, bob);
-  line(c, [48, -64, 55, -40, 62, -16], '#9aa5b0', 4.4); line(c, [-46, -16, -10, -20], '#8993a0', 5); line(c, [-52, -12, -20, -15], '#c3cbd2', 5.4);   // fork, swing arm, exhaust
-  box(c, -14, -33, 34, 20, '#6d7480', 5); for (const y of [-28, -23, -18]) line(c, [-9, y, 11, y], '#a2aab4', 1.4);
-  c.beginPath(); c.moveTo(-64, -50); c.lineTo(14, -46); c.quadraticCurveTo(34, -28, 45, -60); c.lineTo(57, -60); c.quadraticCurveTo(56, -28, 40, -20); c.quadraticCurveTo(18, -18, 4, -31); c.lineTo(-40, -35); c.closePath(); c.fillStyle = blue; c.fill();
-  curve(c, -54, -46, -20, -38, 8, -37, '#bfe3f7', 2.4); c.beginPath(); c.arc(62, -16, 19, -2.5, -.5); c.strokeStyle = navy; c.lineWidth = 4; c.lineCap = 'butt'; c.stroke();
-  box(c, -58, -52, 98, 7, '#3b333f', 3.5); dot(c, -62, -47, 3.4, '#ef5b50');
-  words(c, 'ANGKAS', 25, -25.4, 6.4, '#ffffff', 26);
+  line(c, [31, -62, 36, -40, 42, -16], '#9aa5b0', 4.2); line(c, [-38, -16, -4, -21], '#8993a0', 5); line(c, [-45, -12, -10, -15], '#c3cbd2', 5);   // fork, swing arm, exhaust
+  box(c, -9, -33, 25, 19, '#6d7480', 5); for (const y of [-28, -23, -18]) line(c, [-4, y, 9, y], '#a2aab4', 1.4);
+  c.beginPath(); c.moveTo(-50, -51); c.lineTo(8, -46); c.quadraticCurveTo(20, -32, 28, -59); c.lineTo(38, -59); c.quadraticCurveTo(38, -28, 26, -21); c.quadraticCurveTo(12, -19, 3, -31); c.lineTo(-30, -35); c.closePath(); c.fillStyle = blue; c.fill();
+  c.beginPath(); c.arc(42, -16, 19, -2.5, -.5); c.strokeStyle = navy; c.lineWidth = 4; c.lineCap = 'butt'; c.stroke();
+  box(c, -46, -52, 66, 7, '#3b333f', 3.5); dot(c, -49, -48, 3.2, '#ef5b50');
   // the driver
-  c.save(); c.translate(3.5, 0);
-  line(c, [34, -48, 50, -43, 45, -21], '#4a5270', 9); oval(c, 48, -18.6, 7, 3.2, '#3b333f');
-  c.beginPath(); c.moveTo(24, -47); c.quadraticCurveTo(22, -84, 36, -85); c.quadraticCurveTo(48, -84, 46, -47); c.closePath(); c.fillStyle = blue; c.fill(); box(c, 29, -59, 17, 3, '#d8f06a', 1);
-  helmeted(c, 38, -98, skin2, blue, '#fffaf0'); c.restore();
-  // the winner
-  line(c, [-40, -49, -17, -42, -23, -19], '#54496b', 9); oval(c, -20, -16.6, 7, 3.2, '#c8564c');
-  c.beginPath(); c.moveTo(-49, -90); c.quadraticCurveTo(-63, -80, -57 - sway * 1.2, -64); c.quadraticCurveTo(-46, -66, -40, -84); c.closePath(); c.fillStyle = '#3a2723'; c.fill();
-  c.beginPath(); c.moveTo(-54, -48); c.quadraticCurveTo(-58, -84, -42, -85); c.quadraticCurveTo(-27, -84, -28, -48); c.closePath(); c.fillStyle = '#d8576a'; c.fill();
-  c.save(); c.translate(1, -47); c.scale(1.12, 1.16); c.translate(-1, 47); airFryer(c, sway); c.restore();
-  helmeted(c, -43, -98, skin, '#f2c14e', '#fff6dc', true);
-  line(c, [-45, -76, -36, -58], '#d8576a', 8); line(c, [-36, -58, -8, -56], skin, 5.8); line(c, [-36, -58, -28, -57.4], '#d8576a', 8); dot(c, -7, -56, 3.8, skin);  // hugging it tight
-  line(c, [43, -78, 45, -67], blue, 8); line(c, [45, -67, 51, -67], skin2, 5.4); line(c, [47, -64, 53, -70], '#3b333f', 3.6); dot(c, 51.4, -67.4, 3.6, skin2);
-  line(c, [50, -68, 47, -80], '#6d7480', 1.4); oval(c, 46.6, -82, 3, 4.2, '#cfe6f2', .2);
-  box(c, 53, -65, 8, 10, '#fff1bf', 3.5);
+  line(c, [13, -48, 28, -42, 23, -21], '#4a5270', 8.6); oval(c, 26, -18.6, 6.8, 3.2, '#3b333f');
+  c.beginPath(); c.moveTo(1, -47); c.quadraticCurveTo(0, -84, 14, -85); c.quadraticCurveTo(26, -84, 24, -47); c.closePath(); c.fillStyle = blue; c.fill(); box(c, 2, -59, 22.4, 3, '#d8f06a', 1);
+  helmeted(c, 17, -98, skin2, blue, '#fffaf0');
+  line(c, [17, -77, 21, -65], '#2780bd', 8); line(c, [21, -65, 30, -66], skin2, 5.4); line(c, [27, -63, 33, -69], '#3b333f', 3.6); dot(c, 31, -66.4, 3.5, skin2);
+  line(c, [31, -67, 28, -78], '#6d7480', 1.4); oval(c, 27.6, -80, 2.8, 4, '#cfe6f2', .2); box(c, 33, -64, 8, 10, '#fff1bf', 3.5);
+  // the winner, right behind, with the box under her arm
+  c.beginPath(); c.moveTo(-25, -90); c.quadraticCurveTo(-40, -80, -35 - sway * 1.2, -64); c.quadraticCurveTo(-24, -66, -17, -84); c.closePath(); c.fillStyle = '#3a2723'; c.fill();
+  c.beginPath(); c.moveTo(-31, -48); c.quadraticCurveTo(-34, -84, -19, -85); c.quadraticCurveTo(-5, -84, -6, -48); c.closePath(); c.fillStyle = '#d8576a'; c.fill();
+  helmeted(c, -18, -98, skin, '#f2c14e', '#fff6dc', true);
+  line(c, [-18, -48, 3, -41, -3, -19], '#54496b', 8.6); oval(c, 0, -16.6, 6.8, 3.2, '#c8564c');
+  c.save(); c.translate(-25, -40); c.rotate(-.05); airFryer(c, sway); c.restore();
+  line(c, [-18, -78, -10, -64], '#c94a5e', 7.6); line(c, [-10, -64, -12, -47], skin, 5.4); line(c, [-10, -64, -10.6, -59], '#c94a5e', 7.6); dot(c, -13, -45, 3.7, skin);
   c.restore();
 }
 
