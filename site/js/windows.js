@@ -7,7 +7,7 @@ export const WINDOWS = [
   { x: 140, y: 214, w: 94, h: 100, kind: 'capiz', story: 'Lola lights the first candle, as she does every year.' },
   { x: 150, y: 384, w: 92, h: 96, kind: 'wood', story: 'Lolo untangles the lights and finds one dead bulb.' },
   { x: 300, y: 214, w: 94, h: 100, kind: 'capiz', story: 'Ate hangs the parol a little crooked. Nobody minds.' },
-  { x: 460, y: 214, w: 94, h: 100, kind: 'capiz', story: 'The capiz window slides open to let the cool air in.' },
+  { x: 460, y: 214, w: 94, h: 100, kind: 'capiz', story: 'Ninong tucks a crisp bill into every ang pao, then counts again.' },
   { x: 545, y: 384, w: 92, h: 96, kind: 'wood', story: 'Bunso presses the button on the singing lights again.' },
   { x: 620, y: 214, w: 94, h: 100, kind: 'capiz', story: 'Nanay counts the plates, then adds two more.' },
   { x: 780, y: 214, w: 94, h: 100, kind: 'capiz', story: 'Tatay is on the ladder. Everyone has advice.' },

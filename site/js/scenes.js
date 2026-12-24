@@ -172,6 +172,21 @@ function salmonBelly(c, x, y, s, rot, bite = 0) {
   c.restore(); c.restore();
 }
 
+// A red ang pao with a gold seal. Open ones have the flap up, behind whatever is going in.
+function angPao(c, x, y, w, h, open) {
+  box(c, x - w / 2, y - h / 2, w, h, '#a82a2c', 2); box(c, x - w / 2, y - h / 2, w, h - 1, '#d93a35', 2);
+  if (open) curve(c, x - w / 2 + 1, y - h / 2 + .6, x, y - h / 2 + 4, x + w / 2 - 1, y - h / 2 + .6, '#f3cd68', 1.3);
+  else curve(c, x - w / 2 + 1, y - h / 2 + 2, x, y - h * .16, x + w / 2 - 1, y - h / 2 + 2, '#f3cd68', 1);
+  const r = w * .23, q = y + h * .12;
+  dot(c, x, q, r, '#f3cd68'); dot(c, x, q, r * .74, '#d93a35'); poly(c, [x, q - r * .55, x + r * .55, q, x, q + r * .55, x - r * .55, q], '#f3cd68');
+}
+// A crisp violet hundred, standing on its short side.
+function peso(c, x, y, w, h) {
+  box(c, x - w / 2, y - h / 2, w, h, '#8f78b8', 1); box(c, x - w / 2 + 1.2, y - h / 2 + 1.2, w - 2.4, h - 2.4, '#cbb9e6', .6);
+  oval(c, x, y, w * .27, h * .19, '#a48fd0'); c.save(); c.translate(x + w * .22, y - h * .3); c.rotate(Math.PI / 2);
+  c.font = '700 5px "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#5f4a8c'; c.fillText('100', 0, 0); c.restore();
+}
+
 // The TV, paused on a line of the song the street is playing. The gold part has been sung.
 function karaoke(c, x, y, w, h) {
   box(c, x + w / 2 - 9, y + h, 18, 13, '#2b2532', 1);
@@ -239,14 +254,12 @@ const SCENES = [
     person(c, 32, 56, 1.05, { style: 'long', shirt: '#f0a35c', look: 1 });
     arm(c, 44, 78, 56, 54, '#f0a35c');
   },
-  (c, w, h) => { // Cool air through the capiz window
-    c.fillStyle = vgrad(c, 0, h, '#ffeec4', '#f5ba74'); c.fillRect(0, 0, w, h);
-    glow(c, 47, 20, 60, '255,250,225', .9);
-    person(c, 47, 50, 1.12, { style: 'long', shirt: '#94b8a2', skin: 3, asleep: true, tilt: -.08 });
-    for (const s of [0, 1]) { c.save(); if (s) { c.translate(w, 0); c.scale(-1, 1); }
-      c.beginPath(); c.moveTo(0, 0); c.lineTo(28, 0); c.bezierCurveTo(24, 36, 40 - s * 14, 56, 20 + s * 4, 92); c.lineTo(0, 98); c.closePath();
-      c.fillStyle = 'rgba(255,250,238,.88)'; c.fill(); curve(c, 14, 4, 12, 50, 15, 90, 'rgba(225,185,140,.45)', 2); c.restore(); }
-    box(c, -2, 90, w + 4, 12, '#a86a48'); arm(c, 36, 82, 52, 90, '#94b8a2', 3);
+  (c, w, h) => { // Ninong fills the ang pao
+    room(c, w, h); person(c, 32, 33, 1.08, { shirt: '#7f9fc4', skin: 1, look: 1, glasses: true });
+    table(c, w, h, 83, '#6f9580');
+    c.save(); c.translate(65, 62); c.rotate(.1); peso(c, 0, -14, 15, 27); angPao(c, 0, 5, 23, 31, true); c.restore();
+    arm(c, 44, 60, 60, 38, '#7f9fc4', 1, 6.5); arm(c, 22, 66, 53, 74, '#7f9fc4', 1, 6.5);
+    for (const [x, y, a] of [[14, 87, -.35], [27, 89, -.1], [40, 90, .14]]) { c.save(); c.translate(x, y); c.rotate(a); angPao(c, 0, 0, 14, 19); c.restore(); }
   },
   (c, w, h) => { // Bunso and the singing lights
     room(c, w, h, '#ffe6ad', '#eea763');
