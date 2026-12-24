@@ -157,6 +157,42 @@ function karaoke(c, x, y, w, h) {
   c.restore();
 }
 
+// A fluffy black cat, stretched out along the ledge.
+function fur(c, x, y, rx, ry, n, tuft, fill, rot = 0) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.beginPath();
+  c.moveTo(rx, 0);
+  for (let i = 1; i <= n; i++) { // soft, rounded tufts that all lean the same way
+    const a = i / n * TAU, m = (i - .3) / n * TAU, out = tuft * (i % 3 ? 1.7 : 2.4);
+    c.quadraticCurveTo(Math.cos(m) * (rx + out), Math.sin(m) * (ry + out), Math.cos(a) * rx, Math.sin(a) * ry);
+  }
+  c.closePath(); c.fillStyle = fill; c.fill(); c.restore();
+}
+function ledgeCat(c) {
+  const coat = '#27222d', soft = '#3d3546', sheen = '#5a4f66';
+  oval(c, 52, 83, 38, 2.4, 'rgba(70,35,30,.35)');
+  for (let i = 0; i <= 9; i++) { const t = i / 9; fur(c, 82 + Math.sin(t * 2.6) * 4 - t * 5, 71 + t * 16, 5 - t * .4, 5 - t * .4, 8, 1.3, coat, t * .6); } // tail over the edge
+  fur(c, 58, 68, 29, 13.5, 24, 1.9, coat, .03);
+  curve(c, 62, 76, 61, 62, 74, 61, soft, 1.6);
+  for (const [x, y] of [[48, 59], [57, 57.5], [66, 59], [54, 65], [63, 66]]) curve(c, x, y, x + 3, y + .4, x + 5, y + 3, sheen, 1);
+  for (const [x, y] of [[62, 80], [67, 80.6]]) oval(c, x, y, 5, 2.8, soft);
+  for (let i = 0; i <= 7; i++) { const t = i / 7; fur(c, 27 - t * 13.5, 74 - t * 26, 5.4 - t * 1.4, 5.4 - t * 1.4, 8, .8, coat, t * .5); } // one arm up on the frame
+  oval(c, 11.6, 46, 4, 5.2, soft, .2); for (const y of [43.4, 46, 48.6]) line(c, [8.6, y, 11, y + .2], coat, .9);
+  for (let i = 0; i <= 4; i++) fur(c, 40 - i * 1.6, 77 + i * 2.6, 4.8, 4.2, 8, .7, coat, i * .3); // the other hangs down
+  oval(c, 33.6, 89, 4.4, 3.6, soft); for (const x of [31.8, 34.4]) line(c, [x, 89.6, x, 91.6], coat, .9);
+  c.save(); c.translate(33, 62); c.rotate(-.12);
+  fur(c, 0, 2, 16.2, 13.4, 17, 2, soft); fur(c, 0, 2, 15.4, 12.6, 17, 2, coat);
+  for (const q of [-1, 1]) { poly(c, [q * 13.6, -3, q * 11.6, -17, q * 2.6, -9.6], coat); line(c, [q * 12.4, -8, q * 11.4, -16.4, q * 6, -11.5], coat, 1.8); poly(c, [q * 11, -7.6, q * 10.6, -13.6, q * 6, -9.8], '#a8707a'); }
+  for (const q of [-1, 1]) {
+    dot(c, q * 6, .4, 3.7, '#f3cf5b'); oval(c, q * 6, .6, 2.3, 2.9, '#1b1720'); dot(c, q * 6 + 1, -.7, .95, '#fffbe8');
+    c.beginPath(); c.arc(q * 6, .4, 4.1, Math.PI * 1.08, -Math.PI * .08); c.quadraticCurveTo(q * 6, -2.9, q * 6 - 4.05, -.6); c.closePath(); c.fillStyle = coat; c.fill(); // sleepy lids
+    oval(c, q * 9.6, 5.4, 2.4, 1.5, 'rgba(236,120,120,.3)');
+    for (const d of [-1, 1.4]) line(c, [q * 6.5, 6 + d * .6, q * 17, 5 + d * 1.9], 'rgba(255,240,220,.65)', .55);
+  }
+  oval(c, -2, 6.4, 3, 2.4, soft); oval(c, 2, 6.4, 3, 2.4, soft); poly(c, [-1.6, 3.6, 1.6, 3.6, 0, 5.4], '#d98d95');
+  curve(c, 0, 5.4, -.4, 7.8, -2.8, 7.2, '#17131b', .8); curve(c, 0, 5.4, .4, 7.8, 2.8, 7.2, '#17131b', .8);
+  c.restore();
+}
+
 const SCENES = [
   (c, w, h) => { // Lola lights the first candle
     room(c, w, h); crucifix(c, 25, 7, 36);
@@ -343,10 +379,13 @@ const SCENES = [
     line(c, [74, 72, 63, 84], '#e2607a', 8.5); line(c, [63, 84, 71, 66], SKIN[3], 6); // the other holds the mic
     line(c, [69, 70, 76.5, 58.5], '#2f2833', 3.8); dot(c, 77.5, 56.8, 4, '#a9a4b4'); dot(c, 76.6, 55.8, 1.6, '#dedbe6'); dot(c, 71, 66.5, 4, SKIN[3]);
   },
-  (c, w, h) => { // Tsokolate
-    room(c, w, h, '#ffe0a4', '#e59b58'); person(c, 32, 34, 1.04, { hair: GREY, style: 'bun', shirt: '#c98ab0', look: 1 }); table(c, w, h, 80, '#6f9580');
-    jug(c, 61, 86, '#c08a4c'); oval(c, 61, 55, 7, 2.6, '#7a4327'); line(c, [61, 56, 61, 34], '#8a5a3a', 3); dot(c, 61, 33, 3.4, '#a87048');
-    arm(c, 44, 64, 58, 43, '#c98ab0'); mug(c, 22, 89); mug(c, 40, 91); steam(c, 24, 77, 2);
+  (c, w, h) => { // The cat on the ledge
+    room(c, w, h, '#ffe3aa', '#ea9f62');
+    curve(c, 0, 8, 24, 25, 48, 10, '#3f6b4e', 1.4); curve(c, 48, 10, 70, 25, 92, 8, '#3f6b4e', 1.4);
+    bulbs(c, [[12, 15], [24, 18], [36, 16], [59, 16], [70, 18], [81, 15]]);
+    box(c, -2, -2, 11, h, '#8d5a3e', 0); box(c, 7.4, -2, 1.6, h, '#b98058', 0); // the side of the frame
+    box(c, -2, 81, w + 4, 17, '#a86a48', 0); box(c, -2, 81, w + 4, 2.5, '#d09a6c', 0);
+    ledgeCat(c);
   },
   (c, w, h) => { // Lolo says grace
     room(c, w, h, '#ffeabd', '#f0ae6c'); crucifix(c, 46, 5, 32);
