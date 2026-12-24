@@ -14,7 +14,7 @@ export const WINDOWS = [
   { x: 740, y: 384, w: 92, h: 96, kind: 'wood', story: 'The old family photo gets its own string of lights.' },
   // 2. Kitchens and backyard
   { x: 1020, y: 392, w: 176, h: 104, kind: 'blind', story: 'Tito has been turning the lechon since before sunrise.' },
-  { x: 1020, y: 254, w: 100, h: 82, kind: 'awning', story: 'Two cousins steal a piece of crispy skin.' },
+  { x: 1020, y: 254, w: 100, h: 82, kind: 'awning', story: 'Two cousins get to the salmon belly before anyone else.' },
   { x: 1255, y: 222, w: 90, h: 98, kind: 'wood', story: 'Tita says the sauce needs more liver. Again.' },
   { x: 1285, y: 404, w: 126, h: 90, kind: 'stall', story: 'Bibingka comes off the coals, smelling of banana leaf.' },
   { x: 1462, y: 404, w: 126, h: 90, kind: 'stall', story: 'Puto bumbong steams, purple and hot.' },

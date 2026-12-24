@@ -140,6 +140,18 @@ function bouquet(c, x, y) {
   line(c, [x - 4, y + 7, x + 4, y + 7], '#a48fd0', 2);
 }
 
+// A strip of salmon belly: orange flesh with white lines of fat, a pale rich edge, silver skin below.
+function salmonBelly(c, x, y, s, rot) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+  const strip = (top, low) => { c.beginPath(); c.moveTo(-18, -4 + top); c.quadraticCurveTo(-2, -9.5 + top, 13, -5.5 + top); c.quadraticCurveTo(18, -3.5, 19.5, 1); c.quadraticCurveTo(10, 5 + low, -4, 5 + low); c.quadraticCurveTo(-14, 5 + low, -18.5, 2 + low); c.closePath(); };
+  strip(0, 3); c.fillStyle = '#8494a3'; c.fill();                                   // skin
+  strip(0, 1.4); c.fillStyle = '#ffe3d0'; c.fill();                                 // the fat under it
+  strip(0, 0); c.fillStyle = '#fb8250'; c.fill(); c.save(); c.clip();
+  curve(c, -19, 3.8, 0, 7, 20, 1.6, '#ffc3a2', 3);
+  for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(i * 5.4 + 3, -10); c.quadraticCurveTo(i * 5.4 - 3.4, -2, i * 5.4 + 1.6, 6); c.strokeStyle = '#ffeadb'; c.lineWidth = 1.35; c.stroke(); }
+  c.restore(); c.restore();
+}
+
 // The TV, paused on a line of the song the street is playing. The gold part has been sung.
 function karaoke(c, x, y, w, h) {
   box(c, x + w / 2 - 9, y + h, 18, 13, '#2b2532', 1);
@@ -261,11 +273,15 @@ const SCENES = [
     coals(c, 74, 94, 96); lechon(c, 72, 58, .94); line(c, [134, 58, 142, 58, 142, 70], '#8b6440', 3.5);
     arm(c, 142, 64, 142, 71, '#fff6e6', 2); steam(c, 70, 40, 4);
   },
-  (c, w, h) => { // Two cousins and the crispy skin
+  (c, w, h) => { // Two cousins and the salmon belly
     room(c, w, h, '#ffe1a3', '#e79c59');
-    person(c, 27, 38, 1, { style: 'kid', shirt: '#6fa3c0', look: 1, skin: 1 }); person(c, 74, 40, .98, { style: 'pig', shirt: '#f0938a', look: -1 });
-    poly(c, [40, 50, 50, 43, 61, 48, 58, 57, 46, 58], '#b9511f'); poly(c, [43, 50, 50, 46, 58, 49, 50, 52], '#f0a050');
-    arm(c, 32, 70, 43, 57, '#6fa3c0', 1, 6.5); arm(c, 68, 70, 59, 56, '#f0938a', 0, 6.5);
+    person(c, 21, 27, .98, { style: 'kid', shirt: '#6fa3c0', look: 1, skin: 1, belt: true }); person(c, 79, 28, .96, { style: 'pig', shirt: '#f0938a', look: -1, belt: true });
+    table(c, w, h, 62, '#5f8f7d');
+    oval(c, 50, 72, 35, 8.6, '#fffaf0'); oval(c, 50, 71.4, 30, 6.6, '#e6d9c6');
+    salmonBelly(c, 37, 67, .82, -.1); salmonBelly(c, 63, 66.6, .82, .08); salmonBelly(c, 50, 71.4, .92, -.03);
+    for (const x of [20.5, 79.5]) { dot(c, x, 72, 3.4, '#6f9f4d'); dot(c, x, 71.6, 2.5, '#f3e08a'); } // calamansi
+    salmonBelly(c, 36.5, 38.5, .68, .36); salmonBelly(c, 64, 39.5, .68, -.36);
+    arm(c, 31, 57, 41, 45.5, '#6fa3c0', 1, 6.5); arm(c, 69, 57, 59.5, 46.5, '#f0938a', 0, 6.5);
   },
   (c, w, h) => { // Tita and the sauce
     room(c, w, h); person(c, 38, 36, 1.06, { style: 'bun', shirt: '#b07ba0', look: 1, sing: true });
