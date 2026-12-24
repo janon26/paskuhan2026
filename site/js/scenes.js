@@ -12,6 +12,7 @@ function person(c, x, y, s, o = {}) {
   c.beginPath(); c.moveTo(-r * 1.65, r * 5); c.bezierCurveTo(-r * 1.8, r * 1.9, -r * 1.2, r * 1.35, 0, r * 1.3);
   c.bezierCurveTo(r * 1.2, r * 1.35, r * 1.8, r * 1.9, r * 1.65, r * 5); c.closePath();
   c.fillStyle = o.shirt ?? '#e8877a'; c.fill();
+  if (o.outfit) { c.save(); c.clip(); o.outfit(c, r); c.restore(); }
   box(c, -r * .32, r * .7, r * .64, r * .85, skin, r * .3);
   if (o.shawl) { c.beginPath(); c.moveTo(-r * 1.5, r * 2.6); c.quadraticCurveTo(-r * .9, r * 1.2, 0, r * 2.2); c.quadraticCurveTo(r * .9, r * 1.2, r * 1.5, r * 2.6); c.strokeStyle = o.shawl; c.lineWidth = r * .6; c.lineCap = 'round'; c.stroke(); }
   c.rotate(o.tilt ?? 0);
@@ -23,6 +24,7 @@ function person(c, x, y, s, o = {}) {
   if (style === 'short' || style === 'kid') c.bezierCurveTo(r * .7, -r * .55, -r * .3, -r * .2, -r * 1.03, -r * .05);
   else { c.quadraticCurveTo(r * .75, -r * .55, 0, -r * .6); c.quadraticCurveTo(-r * .75, -r * .55, -r * 1.03, -r * .05); }
   c.closePath(); c.fillStyle = hair; c.fill();
+  o.top?.(c, r, hair);
   const lx = (o.look ?? 0) * r * .22, ey = r * (o.bow ? .34 : .18);
   c.strokeStyle = '#4a2c25'; c.lineWidth = Math.max(.9, r * .1); c.lineCap = 'round';
   for (const s2 of [-1, 1]) {
@@ -33,8 +35,13 @@ function person(c, x, y, s, o = {}) {
     dot(c, lx + s2 * r * .6, ey + r * .34, r * .17, 'rgba(236,104,88,.32)');
   }
   if (o.sing) oval(c, lx, r * .58, r * .15, r * .2, '#7c3230');
+  else if (o.grin) { c.beginPath(); c.arc(lx, r * .44, r * .3, 0, Math.PI); c.closePath(); c.fillStyle = '#fffaf0'; c.fill(); c.lineWidth = r * .07; c.stroke(); }
   else { c.beginPath(); c.arc(lx, r * .42, r * .22, .25, Math.PI - .25); c.stroke(); }
-  if (o.glasses) { c.lineWidth = r * .08; for (const s2 of [-1, 1]) { c.beginPath(); c.arc(lx + s2 * r * .4, ey, r * .29, 0, TAU); c.stroke(); } }
+  if (o.glasses) {
+    c.lineWidth = r * (o.frames ? .11 : .08); if (o.frames) c.strokeStyle = o.frames;
+    for (const s2 of [-1, 1]) { c.beginPath(); c.arc(lx + s2 * r * .4, ey, r * .29, 0, TAU); if (o.frames) { c.fillStyle = 'rgba(255,255,255,.2)'; c.fill(); } c.stroke(); }
+    if (o.frames) line(c, [lx - r * .11, ey, lx + r * .11, ey], o.frames, r * .1);
+  }
   c.restore();
 }
 function arm(c, x1, y1, x2, y2, shirt, skin = 0, w = 7) {
@@ -101,6 +108,37 @@ const lumpia = (c, x, y, n = 5) => {
 const jug = (c, x, y, col) => { box(c, x - 9, y - 26, 18, 27, col, 6); box(c, x - 7, y - 31, 14, 7, col, 3); curve(c, x + 8, y - 22, x + 18, y - 14, x + 8, y - 6, col, 3); };
 const mug = (c, x, y) => { box(c, x - 5, y - 9, 10, 10, '#fff7e8', 2.5); oval(c, x, y - 8.5, 4.2, 1.4, '#6d3a22'); curve(c, x + 5, y - 7, x + 10, y - 4, x + 5, y - 1.5, '#fff7e8', 1.8); };
 const bilao = (c, x, y, r) => { oval(c, x, y, r, r * .32, '#b98a50'); leaf(c, x, y - 1, r * .86); };
+
+// The family at the last window, left to right.
+const BLACK = '#211b20';
+const locks = (c, r, hair) => { for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * r * .9, -r * .45); c.bezierCurveTo(q * r * 1.35, r * .4, q * r * 1.3, r * 1.5, q * r * 1.12, r * 2.5); c.bezierCurveTo(q * r * .8, r * 1.8, q * r * 1.02, r * .7, q * r * .9, -r * .45); c.fillStyle = hair; c.fill(); } };
+// Fuller hair on top, and a parting that shows the forehead.
+const dome = (c, r, hair, sweep) => { c.beginPath(); c.ellipse(0, -r * .1, r * 1.12, r * 1.16, 0, Math.PI, 0); if (sweep) { c.quadraticCurveTo(r * .95, -r * .5, r * .55, -r * .62); c.bezierCurveTo(r * .1, -r * .35, -r * .6, -r * .5, -r * 1.12, -r * .1); } else c.lineTo(-r * 1.12, -r * .1); c.closePath(); c.fillStyle = hair; c.fill(); };
+const part = (c, r, skin, x = 0) => { c.beginPath(); c.moveTo(-r * .8, -r * .25); c.quadraticCurveTo(x - r * .45, -r * .5, x, -r * .88); c.quadraticCurveTo(x + r * .45, -r * .5, r * .8, -r * .25); c.closePath(); c.fillStyle = SKIN[skin]; c.fill(); };
+const FAMILY = [
+  { shirt: '#f1e8dc', hair: BLACK, glasses: true, frames: '#6b5148', grin: true,
+    outfit: (c, r) => { c.fillStyle = '#2a262c'; c.fillRect(-r * 2, r, r * 4, r * 1.15); c.fillStyle = '#85747a'; c.fillRect(-r * 2, r * 2.15, r * 4, r * .75); },
+    top: (c, r, hair) => { dome(c, r, hair); for (let i = -2; i <= 2; i++) oval(c, i * r * .42, -r * .2, r * .29, r * .24, hair, .3); } },
+  { shirt: '#fffaf2', hair: BLACK, style: 'long', skin: 3, glasses: true, frames: '#2b2430', top: (c, r, hair) => { part(c, r, 3, r * .1); locks(c, r, hair); },
+    outfit: (c, r) => { poly(c, [-r * .55, r * 1.2, r * .55, r * 1.2, 0, r * 2.15], SKIN[3]); for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * r * .62, r * 1.2); c.lineTo(q * r * 1.25, r * 1.9); for (let k = 0; k < 4; k++) { const x = 1.25 - k * .3, y = 1.9 + k * .42; c.quadraticCurveTo(q * r * (x + .05), r * (y + .42), q * r * (x - .3), r * (y + .42)); } c.lineTo(0, r * 2.15); c.closePath(); c.fillStyle = '#fffdf8'; c.fill(); c.strokeStyle = '#d8c6b6'; c.lineWidth = r * .09; c.stroke(); line(c, [q * r * .55, r * 1.75, q * r * .8, r * 2.45], '#e6d8ca', r * .07); } line(c, [-r * 1.3, r * 1.5, -r * 1.35, r * 5], '#f3a9b5', r * .42); } },
+  { shirt: '#29252b', hair: BLACK, skin: 1,
+    outfit: (c, r) => { c.beginPath(); c.moveTo(-r * .62, r * 1.3); c.quadraticCurveTo(-r * .3, r * 2.7, 0, r * 2.9); c.quadraticCurveTo(r * .3, r * 2.7, r * .62, r * 1.3); c.strokeStyle = '#e9b949'; c.lineWidth = r * .15; c.stroke(); dot(c, 0, r * 2.35, r * .17, '#f3cd68'); oval(c, 0, r * 3.1, r * .2, r * .3, '#f3cd68'); },
+    top: (c, r) => { for (const q of [-1, 1]) oval(c, q * r * .36, -r * .93, r * .3, r * .15, '#5d4a48'); line(c, [-r * .8, -r * .9, r * .8, -r * .9], '#8b7266', r * .08); } },
+  { shirt: '#fbf6ee', hair: '#6a4030', style: 'long', skin: 3, glasses: true, frames: '#f4efec', grin: true,
+    outfit: (c, r) => curve(c, -r * .55, r * 1.4, 0, r * 1.95, r * .55, r * 1.4, '#e0d5c8', r * .12),
+    top: (c, r, hair) => { part(c, r, 3, -r * .3); for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * r * .6, -r * .8); c.quadraticCurveTo(q * r * 1.4, r * .2, q * r * 1.08, r * 1.65); c.quadraticCurveTo(q * r * .85, r * .9, q * r * .95, -r * .1); c.closePath(); c.fillStyle = hair; c.fill(); } } },
+  { shirt: '#fffaf2', hair: BLACK, style: 'long', glasses: true, frames: '#a597c4', tilt: -.1, top: (c, r, hair) => { part(c, r, 0, -r * .1); locks(c, r, hair); },
+    outfit: (c, r) => { box(c, -r * .85, r * 1.75, r * 1.7, r * 4, '#3a3338', r * .2); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (y || (x % 3 === 0)) dot(c, r * (-.6 + x * .4), r * (2.05 + y * .42), r * .12, (x + y) % 3 ? '#f5ead8' : ['#e8705f', '#f0bd55'][y % 2]); poly(c, [-r * .5, r * 1.7, r * .5, r * 1.7, 0, r * 2.4], '#fffaf2'); curve(c, -r * .5, r * 1.35, 0, r * 2.1, r * .5, r * 1.35, '#d8485a', r * .16); } },
+  { shirt: '#f0e6d6', hair: BLACK, grin: true,
+    outfit: (c, r) => { poly(c, [-r * .3, r * 1.25, r * .3, r * 1.25, 0, r * 2.2], SKIN[0]); for (const q of [-1, 1]) line(c, [q * r * .62, r * 1.4, q * r * .1, r * 2.2], '#fffaf0', r * .3); dot(c, r * .75, r * 2.45, r * .11, '#6b5148'); },
+    top: (c, r, hair) => { dome(c, r, hair, true); } },
+];
+function bouquet(c, x, y) {
+  poly(c, [x - 13, y - 8, x + 13, y - 8, x + 4, y + 13, x - 4, y + 13], '#c9b8e6'); poly(c, [x - 13, y - 8, x - 4, y - 8, x + 1, y + 13, x - 4, y + 13], '#ddd0f2');
+  oval(c, x, y - 8, 13, 7, '#f7f1ee');
+  [[-8, -8, '#f3907f'], [-3, -12, '#f7c1a8'], [4, -12, '#f08aa0'], [9, -8, '#f8dda0'], [-4, -5, '#f6b7a0'], [5, -5, '#f3907f'], [0, -8.5, '#e283c8']].forEach(([a, b, col]) => { dot(c, x + a, y + b, 3.3, col); dot(c, x + a, y + b, 1.2, 'rgba(255,255,255,.55)'); });
+  line(c, [x - 4, y + 7, x + 4, y + 7], '#a48fd0', 2);
+}
 
 const SCENES = [
   (c, w, h) => { // Lola lights the first candle
@@ -298,14 +336,14 @@ const SCENES = [
     arm(c, 68, 58, 62, 74, '#6c93b8', 1, 6); table(c, w, h, 88, '#c4574c'); plate(c, 46, 93, 13);
   },
   (c, w, h) => { // Everyone is home
-    room(c, w, h, '#ffedc0', '#f2ae68'); crucifix(c, 130, 3, 27); parol(c, 50, 20, 11); parol(c, 210, 20, 11);
-    person(c, 90, 36, .82, { shirt: '#5f86a8', look: 1 }); person(c, 172, 36, .8, { style: 'bun', shirt: '#d9857f', skin: 1, look: -1 });
-    [['kid', '#e2685d', HAIR, 20, 52, .8, 0], ['long', '#f0a35c', HAIR, 54, 54, .84, 0], ['bun', '#8c9fc4', GREY, 111, 49, .9, 0], ['short', '#78a08c', GREY, 149, 49, .9, 1], ['pig', '#c98ab0', HAIR, 205, 55, .8, 0], ['kid', '#7fae8c', HAIR, 240, 52, .8, 2]]
-      .forEach(([style, shirt, hair, x, y, s, skin]) => person(c, x, y, s, { style, shirt, hair, skin, glasses: hair === GREY, look: x < 130 ? .7 : -.7 }));
-    table(c, w, h, 84, '#c4574c'); 
-    lechon(c, 130, 77, .66); pancit(c, 60, 92, 21); queso(c, 90, 85, 8, true); hamon(c, 196, 86, .72); 
-    lumpia(c, 24, 91, 5); oval(c, 230, 86, 14, 6, '#fffaf0'); for (let i = 0; i < 8; i++) dot(c, 221 + i * 2.6, 82 - (i % 3), 2.6, ['#f7e3a2', '#e8615a', '#8dbf72', '#fff8e8'][i % 4]);
-    bilao(c, 128, 99, 25); for (let i = 0; i < 5; i++) box(c, 113 + i * 6, 93, 4.6, 8, '#8553a0', 2); mug(c, 166, 98); mug(c, 180, 100); candle(c, 108, 92, 9); candle(c, 160, 90, 9);
+    room(c, w, h, '#ffedc0', '#f2ae68'); crucifix(c, 130, 3, 25); parol(c, 46, 12, 9); parol(c, 214, 12, 9);
+    FAMILY.forEach((o, i) => person(c, 25 + i * 42, [40, 45, 41, 44, 45, 38][i], .98, o));
+    for (let k = 0; k < 4; k++) line(c, [162.5 + k * 1.5, 61 + k * 1.5, 158.5 + k * 1.5, 64 + k * 1.6], SKIN[1], 2.1); // an arm around the shoulder
+    bouquet(c, 150, 75);
+    table(c, w, h, 87, '#c4574c');
+    lumpia(c, 24, 97, 5); pancit(c, 63, 98, 20); queso(c, 91, 93, 7, true); lechon(c, 128, 95, .48);
+    hamon(c, 186, 95, .66); oval(c, 234, 95, 14, 6, '#fffaf0'); for (let i = 0; i < 8; i++) dot(c, 225 + i * 2.6, 91 - (i % 3), 2.6, ['#f7e3a2', '#e8615a', '#8dbf72', '#fff8e8'][i % 4]);
+    mug(c, 212, 103); mug(c, 44, 105); candle(c, 105, 104, 8); candle(c, 165, 104, 8);
   },
 ];
 
