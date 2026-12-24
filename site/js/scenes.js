@@ -250,7 +250,7 @@ const SCENES = [
     arm(c, 30, 62, 28, 78, '#78a08c', 1); arm(c, 62, 62, 63, 72, '#78a08c', 1);
   },
   (c, w, h) => { // Ate hangs the parol
-    room(c, w, h); c.save(); c.translate(65, 34); c.rotate(.26); line(c, [0, -40, 0, -20], '#8a5a3a', 1.2); parol(c, 0, 0, 19); c.restore();
+    room(c, w, h); c.save(); c.translate(65, 34); c.rotate(.26); line(c, [0, -40, 0, -20], '#8a5a3a', 1.2); parol(c, 0, 0, 19, 'handmade'); c.restore();
     person(c, 32, 56, 1.05, { style: 'long', shirt: '#f0a35c', look: 1 });
     arm(c, 44, 78, 56, 54, '#f0a35c');
   },
@@ -380,7 +380,7 @@ const SCENES = [
   },
   (c, w, h) => { // One star left
     room(c, w, h, '#ffdb98', '#dc8f52'); line(c, [0, 6, w, 6], '#7d5838', 3); for (const q of [24, 104]) line(c, [q, 6, q, 15], '#7d5838', 1.4);
-    line(c, [44, 6, 44, 18], '#7d5838', 1.4); parol(c, 44, 41, 23); glow(c, 44, 41, 44, '255,236,170', .4);
+    line(c, [44, 6, 44, 18], '#7d5838', 1.4); parol(c, 44, 41, 23, 'last'); glow(c, 44, 41, 44, '255,236,170', .4);
     person(c, 92, 42, 1.02, { shirt: '#8c9fc4', skin: 2, look: -1 }); arm(c, 82, 68, 68, 52, '#8c9fc4', 2);
   },
   (c, w, h) => { // Jeepney passengers
@@ -441,7 +441,7 @@ const SCENES = [
     arm(c, 68, 58, 62, 74, '#6c93b8', 1, 6); table(c, w, h, 88, '#c4574c'); plate(c, 46, 93, 13);
   },
   (c, w, h) => { // Everyone is home
-    room(c, w, h, '#ffedc0', '#f2ae68'); crucifix(c, 130, 3, 25); parol(c, 46, 12, 9); parol(c, 214, 12, 9);
+    room(c, w, h, '#ffedc0', '#f2ae68'); crucifix(c, 130, 3, 25); parol(c, 46, 12, 9, 'green'); parol(c, 214, 12, 9, 'coral');
     FAMILY.forEach((o, i) => person(c, 25 + i * 42, [40, 45, 41, 44, 45, 38][i], .98, o));
     for (let k = 0; k < 4; k++) line(c, [162.5 + k * 1.5, 61 + k * 1.5, 158.5 + k * 1.5, 64 + k * 1.6], SKIN[1], 2.1); // an arm around the shoulder
     bouquet(c, 150, 75);

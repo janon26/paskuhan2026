@@ -4,7 +4,7 @@ import { unlock, playNote, playTune, stopTune, setSound } from './audio.js';
 import { drawScene } from './scenes.js';
 import { STREET_W, STREET_H, BULB_COLORS, BELL, bulbs, parols, vigil, drawStreet, drawClosed, drawFar, drawSky } from './street.js';
 import { drawLife, lifeLights } from './life.js';
-import { opening, glow, oval, line, dot, random, TAU } from './draw.js';
+import { opening, glow, oval, line, dot, parol, random, TAU } from './draw.js';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), canvas = $('street'), ctx = canvas.getContext('2d', { alpha: false });
@@ -30,7 +30,7 @@ const floating = [];                        // little notes rising from windows
 /* ---------- canvas layers ---------- */
 let dpr = 1, cw = 0, ch = 0, S = 1, viewW = 390, maxCam = 0, cam = 0;
 let tiles = [], tilePx = 0, bakedS = 0, sky = null, far = null, dark = null, darkCtx = null;
-const interiors = new Map(), closed = new Map();
+const interiors = new Map(), closed = new Map(); let stars = [];
 const layer = (w, h) => { const el = document.createElement('canvas'); el.width = Math.max(1, Math.ceil(w)); el.height = Math.max(1, Math.ceil(h)); return el; };
 
 const GLOW = 64;
@@ -65,6 +65,7 @@ function bakeStreet() {
     const el = layer(w.w * S, w.h * S), c = el.getContext('2d'); c.scale(S, S);
     drawClosed(c, w); closed.set(i, el);
   });
+  stars = parols.map(p => { const el = layer(p.r * 4 * S, p.r * 4 * S), c = el.getContext('2d'); c.scale(S, S); parol(c, p.r * 2, p.r * 2, p.r, p.kind); return el; });
   interior(25); // the karaoke lyrics load a font, so draw that room before the walk begins
 }
 function interior(i) {
@@ -224,6 +225,10 @@ function draw(now) {
     spot(warm, x, y, 7, warmth * (.35 + .35 * Math.sin(t * 1.1 + f.p)));
   }
   ctx.globalCompositeOperation = 'source-over';
+  parols.forEach((p, i) => { // each parol again, over its own glow, so its colours stay clear
+    const o = openness(p.win, now); if (!o || p.x < left || p.x > right) return;
+    spot(stars[i], p.x, p.y, p.r * 2, o * .82);
+  });
   for (let i = 0; i < glowing.length; i += 2) spot(bulbCores[glowing[i].color], glowing[i].x, glowing[i].y, 2.9, glowing[i + 1]);
   ctx.globalAlpha = 1;
   for (let i = floating.length - 1; i >= 0; i--) {

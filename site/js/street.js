@@ -66,9 +66,9 @@ const TREE = { x: 2450, y: 300 };
 for (const [y, half] of [[-86, 38], [-54, 66], [-20, 76], [14, 66]]) hang(sag(TREE.x - half, TREE.y + y - 8, TREE.x + half, TREE.y + y + 6, 14), 14);
 
 export const parols = [
-  { x: 340, y: 398, r: 27, win: 1 }, { x: 220, y: 262, r: 15, win: 2 }, { x: 700, y: 262, r: 15, win: 6 },
-  { x: 1020, y: 178, r: 17, win: 9 }, { x: 1705, y: 170, r: 16, win: 15 }, { x: 2795, y: 256, r: 17, win: 22 },
-  { x: 2450, y: 182, r: 24, win: 20 }, { x: 3217, y: 262, r: 15, win: 25 }, { x: 3532, y: 262, r: 15, win: 28 }, { x: 3375, y: 140, r: 24, win: 29 },
+  { x: 340, y: 398, r: 27, win: 1, kind: 'classic' }, { x: 220, y: 262, r: 15, win: 2, kind: 'shell' }, { x: 700, y: 262, r: 15, win: 6, kind: 'rose' },
+  { x: 1020, y: 178, r: 17, win: 9, kind: 'banig' }, { x: 1705, y: 170, r: 16, win: 15, kind: 'sunburst' }, { x: 2795, y: 256, r: 17, win: 22, kind: 'sampaguita' },
+  { x: 2450, y: 182, r: 24, win: 20, kind: 'bethlehem' }, { x: 3217, y: 262, r: 15, win: 25, kind: 'violet' }, { x: 3532, y: 262, r: 15, win: 28, kind: 'pampanga' }, { x: 3375, y: 140, r: 24, win: 29, kind: 'family' },
 ];
 // Lights that burn from the very beginning: the church cross and the belén.
 export const vigil = [
@@ -250,7 +250,7 @@ function jeepney(c) {
   box(c, x, 446, 178, 122, '#d96358', 14); box(c, x - 6, 440, 190, 13, '#f0c063', 6); box(c, x + 136, 508, 98, 60, '#d96358', 12); box(c, x + 180, 500, 50, 12, '#eceff0', 5); poly(c, [x + 206, 500, x + 218, 500, x + 215, 488, x + 209, 492], '#f4d58a');
   poly(c, [x + 172, 512, x + 164, 460, x + 178, 460, x + 192, 512], '#aecbd6');
   box(c, x + 4, 520, 222, 8, '#f4d58a', 3); box(c, x + 4, 531, 222, 7, '#6fa3b8', 3); box(c, x + 4, 541, 222, 5, '#fff0cf', 2);
-  parol(c, x + 34, 548, 9, undefined, false); parol(c, x + 118, 548, 9, undefined, false);
+  parol(c, x + 80, 548, 9, 'blueJeep', false); parol(c, x + 146, 548, 9, 'goldJeep', false);
   c.textAlign = 'center'; c.fillStyle = '#fff3cf'; box(c, x + 48, 424, 92, 18, '#4f7f8f', 5); c.fillStyle = '#fff3cf'; c.font = 'italic 13px "Sorts Mill Goudy", Georgia, serif'; c.fillText('Pauwi na', x + 94, 437.5);
   opening(c, 'jeep', x + 15, 457, 142, 60); c.fillStyle = '#eceff0'; c.fill();
   dot(c, x + 231, 530, 7.5, '#fff1bf'); box(c, x + 220, 552, 22, 9, '#dfe5e6', 4);
@@ -288,7 +288,7 @@ export function drawStreet(c, x0, x1) {
   for (const [a, b, draw] of AFTER) if (seen(a, b)) draw(c);
   for (const pts of wires) if (seen(Math.min(pts[0][0], pts.at(-1)[0]), Math.max(pts[0][0], pts.at(-1)[0]))) line(c, pts.flat(), 'rgba(58,78,66,.75)', 1.2);
   for (const b of bulbs) if (seen(b.x, b.x)) dot(c, b.x, b.y, 2.1, `rgba(${BULB_COLORS[b.color]},.8)`);
-  for (const p of parols) if (seen(p.x - 40, p.x + 40)) parol(c, p.x, p.y, p.r);
+  for (const p of parols) if (seen(p.x - 40, p.x + 40)) parol(c, p.x, p.y, p.r, p.kind);
 }
 
 /* ---------- far hills and sky ---------- */
