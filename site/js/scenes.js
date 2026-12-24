@@ -1,0 +1,312 @@
+import { box, dot, oval, line, poly, curve, vgrad, glow, crucifix, parol, rr, TAU } from './draw.js';
+
+const SKIN = ['#d79c70', '#c78a5e', '#b87a50', '#dfa97e'];
+const HAIR = '#3a2723', GREY = '#d9d2cb';
+const BULBS = ['#f0655a', '#ffd166', '#6cc08b', '#6fb3e0', '#f59ac0'];
+
+// A person from the chest up. (x, y) is the centre of the head, s the scale.
+function person(c, x, y, s, o = {}) {
+  const skin = SKIN[o.skin ?? 0], hair = o.hair ?? HAIR, r = 11 * s, style = o.style ?? 'short';
+  c.save(); c.translate(x, y);
+  if (style === 'long') { rr(c, -r * 1.12, -r * .5, r * 2.24, r * 2.5, r * .9); c.fillStyle = hair; c.fill(); }
+  c.beginPath(); c.moveTo(-r * 1.65, r * 5); c.bezierCurveTo(-r * 1.8, r * 1.9, -r * 1.2, r * 1.35, 0, r * 1.3);
+  c.bezierCurveTo(r * 1.2, r * 1.35, r * 1.8, r * 1.9, r * 1.65, r * 5); c.closePath();
+  c.fillStyle = o.shirt ?? '#e8877a'; c.fill();
+  box(c, -r * .32, r * .7, r * .64, r * .85, skin, r * .3);
+  if (o.shawl) { c.beginPath(); c.moveTo(-r * 1.5, r * 2.6); c.quadraticCurveTo(-r * .9, r * 1.2, 0, r * 2.2); c.quadraticCurveTo(r * .9, r * 1.2, r * 1.5, r * 2.6); c.strokeStyle = o.shawl; c.lineWidth = r * .6; c.lineCap = 'round'; c.stroke(); }
+  c.rotate(o.tilt ?? 0);
+  if (style === 'bun') dot(c, 0, -r * 1.12, r * .46, hair);
+  if (style === 'pig') { dot(c, -r * 1.12, -r * .1, r * .4, hair); dot(c, r * 1.12, -r * .1, r * .4, hair); }
+  dot(c, -r * .98, r * .1, r * .2, skin); dot(c, r * .98, r * .1, r * .2, skin);
+  dot(c, 0, 0, r, skin);
+  c.beginPath(); c.arc(0, 0, r * 1.04, Math.PI * 1.02, -Math.PI * .02);
+  if (style === 'short' || style === 'kid') c.bezierCurveTo(r * .7, -r * .55, -r * .3, -r * .2, -r * 1.03, -r * .05);
+  else { c.quadraticCurveTo(r * .75, -r * .55, 0, -r * .6); c.quadraticCurveTo(-r * .75, -r * .55, -r * 1.03, -r * .05); }
+  c.closePath(); c.fillStyle = hair; c.fill();
+  const lx = (o.look ?? 0) * r * .22, ey = r * (o.bow ? .34 : .18);
+  c.strokeStyle = '#4a2c25'; c.lineWidth = Math.max(.9, r * .1); c.lineCap = 'round';
+  for (const s2 of [-1, 1]) {
+    c.beginPath();
+    if (o.asleep || o.bow) c.arc(lx + s2 * r * .4, ey - r * .08, r * .17, .2, Math.PI - .2);
+    else c.arc(lx + s2 * r * .4, ey + r * .08, r * .17, Math.PI + .2, -.2);
+    c.stroke();
+    dot(c, lx + s2 * r * .6, ey + r * .34, r * .17, 'rgba(236,104,88,.32)');
+  }
+  if (o.sing) oval(c, lx, r * .58, r * .15, r * .2, '#7c3230');
+  else { c.beginPath(); c.arc(lx, r * .42, r * .22, .25, Math.PI - .25); c.stroke(); }
+  if (o.glasses) { c.lineWidth = r * .08; for (const s2 of [-1, 1]) { c.beginPath(); c.arc(lx + s2 * r * .4, ey, r * .29, 0, TAU); c.stroke(); } }
+  c.restore();
+}
+function arm(c, x1, y1, x2, y2, shirt, skin = 0, w = 7) {
+  const mx = x1 + (x2 - x1) * .45, my = y1 + (y2 - y1) * .45;
+  line(c, [x1, y1, x2, y2], SKIN[skin], w * .78);
+  line(c, [x1, y1, mx, my], shirt, w);
+  dot(c, x2, y2, w * .56, SKIN[skin]);
+}
+function room(c, w, h, a = '#ffe3a8', b = '#f2ad62') {
+  c.fillStyle = vgrad(c, 0, h, a, b); c.fillRect(0, 0, w, h);
+  glow(c, w / 2, h * .25, w * .8, '255,247,214', .75);
+}
+function table(c, w, h, y, col = '#c4574c') {
+  c.fillStyle = col; c.fillRect(-2, y, w + 4, h - y);
+  c.fillStyle = 'rgba(255,244,214,.38)'; c.fillRect(-2, y, w + 4, 2.5);
+  for (let x = 6; x < w; x += 14) dot(c, x, y + 8, 1.5, 'rgba(255,240,205,.4)');
+}
+function candle(c, x, y, h = 16) {
+  box(c, x - 2.5, y - h, 5, h, '#fff6e0', 1.5);
+  glow(c, x, y - h - 5, 20, '255,226,138', .9);
+  oval(c, x, y - h - 5, 2.3, 4.6, '#ffb52e'); oval(c, x, y - h - 4, 1.2, 2.6, '#fff8dc');
+}
+function plate(c, x, y, r = 14) { oval(c, x, y, r, r * .3, '#fffaf0'); oval(c, x, y - .5, r * .72, r * .19, '#eadcc8'); }
+function leaf(c, x, y, r = 18) { oval(c, x, y, r, r * .28, '#5f9a5b'); line(c, [x - r * .9, y, x + r * .9, y], '#86b877', 1); }
+function steam(c, x, y, n = 3) {
+  for (let i = 0; i < n; i++) { const q = x + (i - (n - 1) / 2) * 9;
+    c.beginPath(); c.moveTo(q, y); c.bezierCurveTo(q - 7, y - 9, q + 7, y - 16, q, y - 26);
+    c.strokeStyle = 'rgba(255,255,255,.62)'; c.lineWidth = 3; c.lineCap = 'round'; c.stroke(); }
+}
+function bulbs(c, pts) { pts.forEach(([x, y], i) => { dot(c, x, y, 4.4, 'rgba(255,240,190,.35)'); dot(c, x, y, 2.2, BULBS[i % 5]); }); }
+function lechon(c, x, y, s = 1) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  line(c, [-66, 0, 66, 0], '#8b6440', 3.5);
+  oval(c, 0, 0, 42, 14.5, '#a94a22'); oval(c, -2, -4, 36, 8, '#cf6e30'); oval(c, -8, -8, 20, 2.6, 'rgba(255,214,140,.75)');
+  dot(c, 41, -2, 10.5, '#b95427'); oval(c, 52, 0, 5, 5.4, '#a94a22');
+  poly(c, [36, -10, 33, -20, 43, -11], '#8f3c1c');
+  curve(c, 42, -5, 44, -7.5, 47, -5, '#4d2012', 1.5);
+  for (const q of [-28, -18, 18, 28]) line(c, [q, 9, q - 4, 18], '#983f1e', 5);
+  curve(c, -41, -2, -49, -8, -46, -13, '#983f1e', 2);
+  c.restore();
+}
+function coals(c, x, y, w) {
+  oval(c, x, y, w / 2, 5, '#4b2a28');
+  for (let i = 0; i < w / 7; i++) dot(c, x - w / 2 + 5 + i * 7, y - (i % 2) * 2, 3.2, ['#ff7b39', '#d84a2b', '#ffb14d'][i % 3]);
+  glow(c, x, y, w * .5, '255,130,60', .4);
+}
+const queso = (c, x, y, r, cut) => {
+  dot(c, x, y, r, '#d23b35'); oval(c, x - r * .3, y - r * .45, r * .32, r * .18, 'rgba(255,220,200,.6)', -.5);
+  if (cut) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -.95, .35); c.closePath(); c.fillStyle = '#ffd35f'; c.fill(); }
+};
+const hamon = (c, x, y, s) => {
+  oval(c, x, y, 21 * s, 13 * s, '#b9552f'); oval(c, x - 2 * s, y - 3 * s, 16 * s, 7 * s, '#d8783f');
+  oval(c, x + 15 * s, y, 6 * s, 11 * s, '#f3a08e'); oval(c, x + 15 * s, y, 2 * s, 3.5 * s, '#fff0dd');
+  for (let i = -2; i < 2; i++) dot(c, x + i * 7 * s, y - 4 * s, 1.1 * s, '#6d2c1a');
+};
+const pancit = (c, x, y, r) => {
+  plate(c, x, y, r); oval(c, x, y - r * .22, r * .8, r * .3, '#e9b95a');
+  for (let i = -3; i <= 3; i++) curve(c, x + i * r * .2 - 5, y - r * .1, x + i * r * .2, y - r * .62, x + i * r * .2 + 5, y - r * .1, i % 2 ? '#f7d88a' : '#d99b3e', 1.4);
+  for (let i = 0; i < 5; i++) dot(c, x - r * .5 + i * r * .25, y - r * .35 + (i % 2) * 2, 1.7, i % 2 ? '#6da85d' : '#ef7d3c');
+};
+const lumpia = (c, x, y, n = 5) => {
+  plate(c, x, y, 18); for (let i = 0; i < n; i++) box(c, x - 13 + i * 5, y - 6 - (i % 2) * 2, 4.4, 9, i % 2 ? '#d9963f' : '#c67f30', 2.2);
+};
+const jug = (c, x, y, col) => { box(c, x - 9, y - 26, 18, 27, col, 6); box(c, x - 7, y - 31, 14, 7, col, 3); curve(c, x + 8, y - 22, x + 18, y - 14, x + 8, y - 6, col, 3); };
+const mug = (c, x, y) => { box(c, x - 5, y - 9, 10, 10, '#fff7e8', 2.5); oval(c, x, y - 8.5, 4.2, 1.4, '#6d3a22'); curve(c, x + 5, y - 7, x + 10, y - 4, x + 5, y - 1.5, '#fff7e8', 1.8); };
+const bilao = (c, x, y, r) => { oval(c, x, y, r, r * .32, '#b98a50'); leaf(c, x, y - 1, r * .86); };
+
+const SCENES = [
+  (c, w, h) => { // Lola lights the first candle
+    room(c, w, h); crucifix(c, 25, 7, 36);
+    table(c, w, h, 78, '#a9685c'); candle(c, 25, 78, 19);
+    person(c, 64, 46, 1.05, { style: 'bun', hair: GREY, shirt: '#8c9fc4', shawl: '#f3e7d3', look: -1, glasses: true });
+    arm(c, 54, 76, 35, 61, '#8c9fc4');
+  },
+  (c, w, h) => { // Lolo untangles the lights
+    room(c, w, h, '#ffe0a0', '#e9a25d');
+    person(c, 46, 34, 1.08, { hair: GREY, shirt: '#78a08c', skin: 1, glasses: true, bow: true });
+    c.beginPath(); c.moveTo(4, 84);
+    c.bezierCurveTo(20, 48, 38, 96, 46, 68); c.bezierCurveTo(56, 48, 24, 58, 40, 80); c.bezierCurveTo(60, 100, 70, 50, 88, 82);
+    c.strokeStyle = '#3f6b4e'; c.lineWidth = 1.8; c.stroke();
+    bulbs(c, [[12, 72], [25, 73], [39, 80], [47, 63], [35, 63], [62, 81], [80, 73]]);
+    dot(c, 70, 72, 3.6, '#7f7a78');
+    arm(c, 30, 62, 28, 78, '#78a08c', 1); arm(c, 62, 62, 63, 72, '#78a08c', 1);
+  },
+  (c, w, h) => { // Ate hangs the parol
+    room(c, w, h); c.save(); c.translate(65, 34); c.rotate(.26); line(c, [0, -40, 0, -20], '#8a5a3a', 1.2); parol(c, 0, 0, 19); c.restore();
+    person(c, 32, 56, 1.05, { style: 'long', shirt: '#f0a35c', look: 1 });
+    arm(c, 44, 78, 56, 54, '#f0a35c');
+  },
+  (c, w, h) => { // Cool air through the capiz window
+    c.fillStyle = vgrad(c, 0, h, '#ffeec4', '#f5ba74'); c.fillRect(0, 0, w, h);
+    glow(c, 47, 20, 60, '255,250,225', .9);
+    person(c, 47, 50, 1.12, { style: 'long', shirt: '#94b8a2', skin: 3, asleep: true, tilt: -.08 });
+    for (const s of [0, 1]) { c.save(); if (s) { c.translate(w, 0); c.scale(-1, 1); }
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(28, 0); c.bezierCurveTo(24, 36, 40 - s * 14, 56, 20 + s * 4, 92); c.lineTo(0, 98); c.closePath();
+      c.fillStyle = 'rgba(255,250,238,.88)'; c.fill(); curve(c, 14, 4, 12, 50, 15, 90, 'rgba(225,185,140,.45)', 2); c.restore(); }
+    box(c, -2, 90, w + 4, 12, '#a86a48'); arm(c, 36, 82, 52, 90, '#94b8a2', 3);
+  },
+  (c, w, h) => { // Bunso and the singing lights
+    room(c, w, h, '#ffe6ad', '#eea763');
+    c.beginPath(); c.moveTo(0, 12); c.quadraticCurveTo(24, 30, 46, 14); c.quadraticCurveTo(70, 30, 92, 12); c.strokeStyle = '#3f6b4e'; c.lineWidth = 1.6; c.stroke();
+    bulbs(c, [[8, 17], [21, 22], [34, 20], [46, 15], [58, 20], [71, 22], [84, 17]]);
+    person(c, 38, 52, 1.1, { style: 'kid', shirt: '#e2685d', look: 1 });
+    box(c, 58, 70, 26, 17, '#4d8a65', 4); dot(c, 71, 78, 4.4, '#f6d15f');
+    curve(c, 82, 72, 90, 44, 84, 18, '#3f6b4e', 1.4);
+    arm(c, 48, 82, 69, 77, '#e2685d');
+  },
+  (c, w, h) => { // Nanay counts the plates
+    room(c, w, h); person(c, 34, 42, 1.08, { style: 'bun', shirt: '#d9857f', skin: 1, look: 1 });
+    table(c, w, h, 82, '#6f9580');
+    for (let i = 0; i < 7; i++) { oval(c, 67, 82 - i * 4, 17, 4.6, i > 4 ? '#ffe9b5' : '#fffaf0'); oval(c, 67, 81 - i * 4, 11, 2.4, '#dccbb5'); }
+    arm(c, 46, 72, 55, 58, '#d9857f', 1);
+  },
+  (c, w, h) => { // Tatay on the ladder
+    room(c, w, h, '#ffe2a4', '#eca35c');
+    line(c, [48, 26, 38, 104], '#8a5a3a', 3.5); line(c, [70, 26, 80, 104], '#8a5a3a', 3.5);
+    person(c, 59, 28, .84, { shirt: '#6c93b8', skin: 2 });
+    for (let y = 62; y < 100; y += 14) line(c, [43, y, 75, y], '#a87048', 3);
+    c.beginPath(); c.moveTo(0, 8); c.quadraticCurveTo(48, 20, 94, 6); c.strokeStyle = '#3f6b4e'; c.lineWidth = 1.5; c.stroke();
+    bulbs(c, [[12, 10], [26, 12], [40, 13], [76, 10], [88, 7]]);
+    arm(c, 70, 46, 79, 15, '#6c93b8', 2, 5.5);
+    person(c, 18, 74, .82, { style: 'pig', shirt: '#f0b35c', look: 1, sing: true });
+    person(c, 84, 82, .74, { style: 'kid', shirt: '#7fae8c', look: -1, sing: true, skin: 1 });
+    arm(c, 27, 92, 36, 70, '#f0b35c', 0, 5);
+  },
+  (c, w, h) => { // The old family photo
+    room(c, w, h, '#fbdc9f', '#e8a262');
+    box(c, 13, 14, 66, 58, '#8a5334', 3); box(c, 18, 19, 56, 48, '#f0dcb8', 2);
+    c.save(); rr(c, 18, 19, 56, 48, 2); c.clip();
+    person(c, 34, 36, .58, { style: 'bun', shirt: '#a68a72', hair: '#5f4a3e' }); person(c, 57, 34, .6, { shirt: '#8d7966', hair: '#4e3d34' });
+    person(c, 28, 55, .46, { style: 'kid', shirt: '#c2a684' }); person(c, 46, 53, .46, { style: 'pig', shirt: '#b2937a' }); person(c, 63, 55, .46, { style: 'kid', shirt: '#9c8570' });
+    c.fillStyle = 'rgba(190,130,70,.2)'; c.fillRect(0, 0, w, h); c.restore();
+    const b = []; for (let i = 0; i < 6; i++) { b.push([14 + i * 12.8, 13]); b.push([14 + i * 12.8, 73]); } for (let i = 1; i < 4; i++) { b.push([12, 13 + i * 15]); b.push([80, 13 + i * 15]); }
+    bulbs(c, b); box(c, 0, 86, w, 12, '#8f5b3d', 1); candle(c, 18, 87, 6); box(c, 66, 79, 9, 8, '#7ba38a', 2);
+    for (const q of [66, 71, 76]) dot(c, q, 76, 3.4, '#fffbf0');
+  },
+  (c, w, h) => { // Tito turns the lechon
+    room(c, w, h, '#ffd793', '#dd8a4c');
+    person(c, 152, 34, .98, { shirt: '#fff6e6', skin: 2, look: -1 });
+    line(c, [20, 100, 20, 54], '#7d5838', 4); line(c, [130, 100, 130, 54], '#7d5838', 4);
+    coals(c, 74, 94, 96); lechon(c, 72, 58, .94); line(c, [134, 58, 142, 58, 142, 70], '#8b6440', 3.5);
+    arm(c, 142, 64, 142, 71, '#fff6e6', 2); steam(c, 70, 40, 4);
+  },
+  (c, w, h) => { // Two cousins and the crispy skin
+    room(c, w, h, '#ffe1a3', '#e79c59');
+    person(c, 27, 38, 1, { style: 'kid', shirt: '#6fa3c0', look: 1, skin: 1 }); person(c, 74, 40, .98, { style: 'pig', shirt: '#f0938a', look: -1 });
+    poly(c, [40, 50, 50, 43, 61, 48, 58, 57, 46, 58], '#b9511f'); poly(c, [43, 50, 50, 46, 58, 49, 50, 52], '#f0a050');
+    arm(c, 32, 70, 43, 57, '#6fa3c0', 1, 6.5); arm(c, 68, 70, 59, 56, '#f0938a', 0, 6.5);
+  },
+  (c, w, h) => { // Tita and the sauce
+    room(c, w, h); person(c, 38, 36, 1.06, { style: 'bun', shirt: '#b07ba0', look: 1, sing: true });
+    box(c, 34, 66, 46, 34, '#6b7480', 7); oval(c, 57, 67, 23, 5.5, '#8a3f24'); oval(c, 54, 66, 12, 2, '#b8623a');
+    line(c, [62, 66, 73, 40], '#9b6a42', 3.4); arm(c, 50, 62, 70, 47, '#b07ba0'); steam(c, 50, 56, 2);
+  },
+  (c, w, h) => { // Bibingka
+    room(c, w, h, '#ffdfa0', '#e39551'); person(c, 28, 32, .95, { style: 'bun', shirt: '#7ba38a', skin: 1, look: 1 });
+    table(c, w, h, 74, '#9a6846');
+    oval(c, 82, 73, 25, 7, '#a8593a'); coals(c, 82, 56, 40); oval(c, 82, 71, 21, 5, '#5f9a5b'); oval(c, 82, 69, 17, 5, '#f7c65c');
+    box(c, 78, 66, 7, 3, '#fff7df', 1); box(c, 88, 67, 5, 3, '#fff7df', 1); steam(c, 82, 48, 3);
+    leaf(c, 34, 80, 19); oval(c, 34, 77, 14, 4.4, '#f3bb52'); oval(c, 34, 76, 9, 2.2, '#fbe08c'); arm(c, 38, 58, 58, 68, '#7ba38a', 1, 6);
+  },
+  (c, w, h) => { // Puto bumbong
+    room(c, w, h, '#ffe0a8', '#e39a5a'); person(c, 98, 32, .95, { shirt: '#d9776a', skin: 2, look: -1 });
+    table(c, w, h, 74, '#7d6048'); box(c, 16, 46, 40, 30, '#a9b0b4', 5);
+    for (const q of [25, 36, 47]) box(c, q - 3.4, 26, 7, 24, '#c9a25e', 2);
+    steam(c, 36, 25, 3); leaf(c, 84, 80, 22);
+    for (let i = 0; i < 4; i++) box(c, 68 + i * 8, 71, 6, 10, i % 2 ? '#7d4a93' : '#8f5aa6', 3);
+    for (let i = 0; i < 8; i++) dot(c, 69 + i * 4, 73 + (i % 3), 1.2, '#fff8ea');
+  },
+  (c, w, h) => { // Kuya and the lumpia
+    room(c, w, h); person(c, 45, 38, 1.1, { shirt: '#6f9cc2', skin: 1 });
+    table(c, w, h, 80, '#b8695c'); lumpia(c, 26, 86, 5);
+    box(c, 50, 51, 12, 5, '#d9963f', 2.5); arm(c, 62, 72, 61, 54, '#6f9cc2', 1); oval(c, 66, 88, 15, 4, '#fbf0d8'); box(c, 58, 84, 16, 4, '#c98a45', 2);
+  },
+  (c, w, h) => { // Pancit
+    room(c, w, h, '#ffe6b2', '#f0ab68'); person(c, 45, 32, 1.04, { style: 'long', shirt: '#e6a24e', skin: 3 });
+    table(c, w, h, 78, '#5f8f7d'); pancit(c, 45, 87, 32);
+    for (let i = -2; i <= 2; i++) curve(c, 65 + i * 1.6, 56, 66 + i * 2.6, 68, 58 + i * 3, 82, i % 2 ? '#f7d88a' : '#d99b3e', 1.5);
+    arm(c, 58, 62, 66, 53, '#e6a24e', 3); 
+  },
+  (c, w, h) => { // Leche flan behind the pitcher
+    room(c, w, h); person(c, 28, 50, 1.02, { style: 'kid', shirt: '#7fae8c', look: 1 });
+    table(c, w, h, 80, '#c4574c'); oval(c, 78, 84, 19, 5, '#fffaf0'); box(c, 63, 70, 28, 13, '#eda531', 6); oval(c, 77, 71, 13, 3.6, '#9c4e1c');
+    jug(c, 58, 86, '#8fb7cf'); arm(c, 36, 74, 45, 79, '#7fae8c');
+  },
+  (c, w, h) => { // Belfry (the bell itself swings, see street)
+    c.fillStyle = vgrad(c, 0, h, '#ffdf9a', '#e8a05c'); c.fillRect(0, 0, w, h); glow(c, w / 2, 50, 60, '255,246,205', .9);
+    line(c, [0, 22, w, 22], '#7a4c33', 6);
+  },
+  (c, w, h) => { // Asleep on Tatay's shoulder
+    c.fillStyle = vgrad(c, 0, h, '#ffe9b4', '#eeaa66'); c.fillRect(0, 0, w, h); glow(c, 44, 24, 50, '255,250,220', .9);
+    crucifix(c, 44, 5, 28);
+    person(c, 34, 56, 1.08, { shirt: '#fbf1de', skin: 1 });
+    person(c, 58, 62, .82, { style: 'kid', shirt: '#e58a7c', asleep: true, tilt: -.5 });
+    arm(c, 34, 96, 66, 90, '#fbf1de', 1, 8);
+  },
+  (c, w, h) => { // Carolers
+    room(c, w, h, '#ffe2a2', '#e2975a'); crucifix(c, 66, 10, 30);
+    person(c, 26, 66, .98, { style: 'pig', shirt: '#e58a7c', sing: true }); person(c, 66, 60, 1.04, { style: 'kid', shirt: '#7fae8c', skin: 1, sing: true });
+    person(c, 106, 67, .96, { style: 'long', shirt: '#7ea6cc', skin: 2, sing: true });
+    c.beginPath(); c.arc(86, 98, 11, 0, TAU); c.strokeStyle = '#b98348'; c.lineWidth = 3; c.stroke();
+    for (let i = 0; i < 8; i++) dot(c, 86 + Math.cos(i * TAU / 8) * 11, 98 + Math.sin(i * TAU / 8) * 11, 2.6, i % 2 ? '#f5e6c0' : '#e0604f');
+    arm(c, 76, 86, 79, 99, '#7fae8c', 1, 6.5); box(c, 14, 98, 26, 16, '#fff6df', 2); line(c, [27, 99, 27, 113], '#d9b98a', 1); arm(c, 42, 92, 40, 106, '#e58a7c', 0, 5);
+  },
+  (c, w, h) => { // Ninang and her godchildren
+    room(c, w, h); person(c, 60, 34, 1.08, { style: 'long', shirt: '#d8637a', look: -1 });
+    poly(c, [76, 60, 58, 34, 66, 27, 78, 24, 88, 29, 93, 38], '#f7dfae'); for (const q of [[62, 31], [72, 25], [84, 27]]) line(c, [76, 60, ...q], '#d9a862', 1.2);
+    arm(c, 74, 74, 76, 60, '#d8637a');
+    person(c, 15, 76, .72, { style: 'kid', shirt: '#7ea6cc', look: 1 }); person(c, 36, 82, .7, { style: 'pig', shirt: '#f0b35c', skin: 1, look: 1 });
+    box(c, 50, 88, 12, 9, '#e0604f', 1.5); line(c, [56, 88, 56, 97], '#ffe9a8', 2);
+  },
+  (c, w, h) => { // One star left
+    room(c, w, h, '#ffdb98', '#dc8f52'); line(c, [0, 6, w, 6], '#7d5838', 3); for (const q of [24, 104]) line(c, [q, 6, q, 15], '#7d5838', 1.4);
+    line(c, [44, 6, 44, 18], '#7d5838', 1.4); parol(c, 44, 41, 23); glow(c, 44, 41, 44, '255,236,170', .4);
+    person(c, 92, 42, 1.02, { shirt: '#8c9fc4', skin: 2, look: -1 }); arm(c, 82, 68, 68, 52, '#8c9fc4', 2);
+  },
+  (c, w, h) => { // Jeepney passengers
+    room(c, w, h, '#ffe39c', '#f0a75e');
+    [['short', '#e58a7c', 0], ['long', '#7fae8c', 1], ['kid', '#f0b35c', 2], ['bun', '#7ea6cc', 0], ['pig', '#c98ab0', 1]].forEach(([style, shirt, skin], i) => person(c, 15 + i * 25.5, 25 + (i % 2) * 3, .84, { style, shirt, skin, hair: i === 3 ? GREY : HAIR, look: i % 2 ? -1 : 1 }));
+    line(c, [0, 5, w, 5], '#d8dde0', 2.5);
+  },
+  (c, w, h) => { // Mama on a video call
+    room(c, w, h, '#ffe0a5', '#e59c5e');
+    box(c, 14, 8, 66, 48, '#3b3a4c', 5); box(c, 18, 12, 58, 40, '#b9dcec', 2);
+    c.save(); rr(c, 18, 12, 58, 40, 2); c.clip(); poly(c, [22, 52, 22, 30, 28, 30, 28, 20, 33, 20, 33, 52], '#93bfd6'); poly(c, [66, 52, 66, 26, 73, 26, 73, 52], '#93bfd6');
+    person(c, 45, 31, .84, { style: 'long', shirt: '#e58a7c', skin: 1 }); arm(c, 56, 52, 62, 28, '#e58a7c', 1, 5); c.restore();
+    person(c, 16, 74, .78, { style: 'kid', shirt: '#7fae8c' }); person(c, 47, 78, .8, { style: 'bun', hair: GREY, shirt: '#c9b0d6', skin: 1 }); person(c, 78, 74, .78, { style: 'pig', shirt: '#f0b35c' });
+    arm(c, 85, 92, 89, 66, '#f0b35c', 0, 4.5);
+  },
+  (c, w, h) => { // Kuya Jun at the gate
+    room(c, w, h, '#ffe4a8', '#e59b5b'); person(c, 38, 58, .98, { style: 'bun', shirt: '#d9857f', skin: 1, look: 1, hair: '#6d5b55' });
+    person(c, 65, 48, 1.08, { shirt: '#5f86a8', look: -1 }); arm(c, 54, 78, 30, 86, '#5f86a8');
+    box(c, 74, 88, 24, 34, '#c85a4e', 4); line(c, [79, 88, 79, 76, 93, 76, 93, 88], '#5a4038', 2.4); line(c, [80, 94, 80, 116], '#e58a7c', 1.6); line(c, [92, 94, 92, 116], '#e58a7c', 1.6);
+    box(c, 82, 98, 8, 6, '#fff3d2', 1);
+  },
+  (c, w, h) => { // Queso de bola
+    room(c, w, h); person(c, 46, 32, 1.04, { shirt: '#7fae8c', skin: 1 }); table(c, w, h, 82, '#f1e2c4');
+    c.beginPath(); c.moveTo(20, 84); c.quadraticCurveTo(30, 70, 46, 84); c.quadraticCurveTo(62, 70, 74, 84); c.lineTo(66, 91); c.lineTo(26, 91); c.closePath(); c.fillStyle = '#e8615a'; c.fill();
+    queso(c, 46, 70, 17, true); arm(c, 30, 60, 30, 76, '#7fae8c', 1); arm(c, 62, 60, 64, 78, '#7fae8c', 1);
+  },
+  (c, w, h) => { // Hamon
+    room(c, w, h, '#ffe5b0', '#efa965'); person(c, 46, 30, 1.04, { style: 'bun', shirt: '#7ea6cc' }); table(c, w, h, 80, '#c4574c');
+    oval(c, 45, 85, 36, 7, '#fffaf0'); hamon(c, 36, 74, 1.05); for (let i = 0; i < 3; i++) oval(c, 62 + i * 6, 82, 5, 3.4, i % 2 ? '#f6b3a2' : '#f0958a');
+    line(c, [58, 58, 60, 78], '#e9eef0', 3.4); arm(c, 64, 58, 59, 57, '#7ea6cc');
+  },
+  (c, w, h) => { // Tsokolate
+    room(c, w, h, '#ffe0a4', '#e59b58'); person(c, 32, 34, 1.04, { hair: GREY, style: 'bun', shirt: '#c98ab0', look: 1 }); table(c, w, h, 80, '#6f9580');
+    jug(c, 61, 86, '#c08a4c'); oval(c, 61, 55, 7, 2.6, '#7a4327'); line(c, [61, 56, 61, 34], '#8a5a3a', 3); dot(c, 61, 33, 3.4, '#a87048');
+    arm(c, 44, 64, 58, 43, '#c98ab0'); mug(c, 22, 89); mug(c, 40, 91); steam(c, 24, 77, 2);
+  },
+  (c, w, h) => { // Lolo says grace
+    room(c, w, h, '#ffeabd', '#f0ae6c'); crucifix(c, 46, 5, 32);
+    person(c, 46, 52, 1.05, { hair: GREY, shirt: '#fbf1de', skin: 1, bow: true });
+    table(c, w, h, 90, '#c4574c'); line(c, [32, 84, 43, 77], '#fbf1de', 8); line(c, [60, 84, 49, 77], '#fbf1de', 8); oval(c, 46, 76, 5, 7.5, SKIN[1]); line(c, [46, 70, 46, 81], '#9a633f', 1);
+    person(c, 13, 70, .68, { style: 'kid', shirt: '#7fae8c', bow: true }); person(c, 80, 70, .68, { style: 'pig', shirt: '#f0938a', bow: true });
+  },
+  (c, w, h) => { // Lola sits down
+    room(c, w, h); box(c, 24, 34, 44, 60, '#8a5334', 7); box(c, 30, 40, 32, 40, '#a86a48', 4);
+    person(c, 14, 30, .78, { style: 'long', shirt: '#7fae8c', look: 1 }); person(c, 79, 28, .8, { shirt: '#6c93b8', look: -1, skin: 1 });
+    person(c, 46, 52, 1.02, { style: 'bun', hair: GREY, shirt: '#8c9fc4', shawl: '#f3e7d3', glasses: true });
+    arm(c, 68, 58, 62, 74, '#6c93b8', 1, 6); table(c, w, h, 88, '#c4574c'); plate(c, 46, 93, 13);
+  },
+  (c, w, h) => { // Everyone is home
+    room(c, w, h, '#ffedc0', '#f2ae68'); crucifix(c, 130, 3, 27); parol(c, 50, 20, 11); parol(c, 210, 20, 11);
+    person(c, 90, 36, .82, { shirt: '#5f86a8', look: 1 }); person(c, 172, 36, .8, { style: 'bun', shirt: '#d9857f', skin: 1, look: -1 });
+    [['kid', '#e2685d', HAIR, 20, 52, .8, 0], ['long', '#f0a35c', HAIR, 54, 54, .84, 0], ['bun', '#8c9fc4', GREY, 111, 49, .9, 0], ['short', '#78a08c', GREY, 149, 49, .9, 1], ['pig', '#c98ab0', HAIR, 205, 55, .8, 0], ['kid', '#7fae8c', HAIR, 240, 52, .8, 2]]
+      .forEach(([style, shirt, hair, x, y, s, skin]) => person(c, x, y, s, { style, shirt, hair, skin, glasses: hair === GREY, look: x < 130 ? .7 : -.7 }));
+    table(c, w, h, 84, '#c4574c'); 
+    lechon(c, 130, 77, .66); pancit(c, 60, 92, 21); queso(c, 90, 85, 8, true); hamon(c, 196, 86, .72); 
+    lumpia(c, 24, 91, 5); oval(c, 230, 86, 14, 6, '#fffaf0'); for (let i = 0; i < 8; i++) dot(c, 221 + i * 2.6, 82 - (i % 3), 2.6, ['#f7e3a2', '#e8615a', '#8dbf72', '#fff8e8'][i % 4]);
+    bilao(c, 128, 99, 25); for (let i = 0; i < 5; i++) box(c, 113 + i * 6, 93, 4.6, 8, '#8553a0', 2); mug(c, 166, 98); mug(c, 180, 100); candle(c, 108, 92, 9); candle(c, 160, 90, 9);
+  },
+];
+
+export function drawScene(c, i, w, h) { SCENES[i](c, w, h); }

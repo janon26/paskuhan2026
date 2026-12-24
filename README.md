@@ -1,2 +1,30 @@
-# pasko2026
-A Filipino Christmas themed mobile-first website that plays notes as each house is lit. The notes play to the tune of silent night.
+# Tatlumpung Bintana (Thirty Windows)
+
+A phone-first Filipino Christmas street. Tap a window and it glows, its string lights switch on, a short story appears and one note of *We Wish You a Merry Christmas* beeps, like the singing Christmas lights of the late 1990s. Light all thirty and the whole tune plays.
+
+**Open it:** https://janon26.github.io/pasko2026/
+
+## Run it locally
+
+Plain HTML, canvas and JavaScript, with nothing to install or build. Serve the `site` folder with any static server:
+
+```sh
+python -m http.server 8000 --directory site
+```
+
+Then open http://localhost:8000.
+
+## Where things are
+
+| File | What it holds |
+| --- | --- |
+| `site/js/windows.js` | The thirty windows: position and story |
+| `site/js/song.js` | The tune, note by note, and its speed |
+| `site/js/audio.js` | The square-wave beep |
+| `site/js/scenes.js` | The drawing behind each window |
+| `site/js/street.js` | Houses, church, belén, plaza and light strings |
+| `site/js/main.js` | Tapping, swiping, lights and the finale |
+
+Every push to `main` publishes the `site` folder to GitHub Pages.
+
+The typeface is Sorts Mill Goudy, under the SIL Open Font License (`site/fonts/OFL.txt`).
