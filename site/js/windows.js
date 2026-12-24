@@ -32,7 +32,7 @@ export const WINDOWS = [
   { x: 2925, y: 398, w: 104, h: 122, kind: 'gate', story: 'At the gate, a suitcase. Kuya Jun made it home after all.' },
   // 4. The family table
   { x: 3140, y: 218, w: 92, h: 98, kind: 'capiz', story: 'The queso de bola is unwrapped from its red coat.' },
-  { x: 3295, y: 218, w: 92, h: 98, kind: 'capiz', story: 'The hamon is sliced thin so there is enough.' },
+  { x: 3296, y: 218, w: 118, h: 98, kind: 'capiz', story: 'Tita takes the karaoke mic, one hand in the air. She scores 100.' },
   { x: 3140, y: 384, w: 92, h: 96, kind: 'wood', story: 'Tsokolate is whisked until it froths.' },
   { x: 3455, y: 218, w: 92, h: 98, kind: 'capiz', story: 'Lolo says grace, and takes his time.' },
   { x: 3610, y: 218, w: 92, h: 98, kind: 'capiz', story: 'Nobody starts until Lola sits down.' },

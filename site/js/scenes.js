@@ -34,7 +34,8 @@ function person(c, x, y, s, o = {}) {
     c.stroke();
     dot(c, lx + s2 * r * .6, ey + r * .34, r * .17, 'rgba(236,104,88,.32)');
   }
-  if (o.sing) oval(c, lx, r * .58, r * .15, r * .2, '#7c3230');
+  if (o.belt) { oval(c, lx, r * .56, r * .29, r * .33, '#7c3230'); oval(c, lx, r * .73, r * .17, r * .12, '#e58a7c'); }
+  else if (o.sing) oval(c, lx, r * .58, r * .15, r * .2, '#7c3230');
   else if (o.grin) { c.beginPath(); c.arc(lx, r * .44, r * .3, 0, Math.PI); c.closePath(); c.fillStyle = '#fffaf0'; c.fill(); c.lineWidth = r * .07; c.stroke(); }
   else { c.beginPath(); c.arc(lx, r * .42, r * .22, .25, Math.PI - .25); c.stroke(); }
   if (o.glasses) {
@@ -137,6 +138,23 @@ function bouquet(c, x, y) {
   oval(c, x, y - 8, 13, 7, '#f7f1ee');
   [[-8, -8, '#f3907f'], [-3, -12, '#f7c1a8'], [4, -12, '#f08aa0'], [9, -8, '#f8dda0'], [-4, -5, '#f6b7a0'], [5, -5, '#f3907f'], [0, -8.5, '#e283c8']].forEach(([a, b, col]) => { dot(c, x + a, y + b, 3.3, col); dot(c, x + a, y + b, 1.2, 'rgba(255,255,255,.55)'); });
   line(c, [x - 4, y + 7, x + 4, y + 7], '#a48fd0', 2);
+}
+
+// The TV, paused on a line of the song the street is playing. The gold part has been sung.
+function karaoke(c, x, y, w, h) {
+  box(c, x + w / 2 - 9, y + h, 18, 13, '#2b2532', 1);
+  glow(c, x + w / 2, y + h / 2, w * .75, '190,205,255', .6);
+  box(c, x, y, w, h, '#2b2532', 4);
+  c.save(); rr(c, x + 3, y + 3, w - 6, h - 6, 2); c.clip();
+  c.fillStyle = vgrad(c, y, y + h, '#27356f', '#5d5aa0', '#c98aa5'); c.fillRect(x, y, w, h);
+  for (const [a, b] of [[9, 8], [22, 6], [37, 9], [52, 6], [65, 9]]) dot(c, x + a, y + b, .8, '#fff3cf');
+  poly(c, [x, y + h, x, y + 38, x + 16, y + 32, x + 34, y + 39, x + 54, y + 31, x + w, y + 39, x + w, y + h], '#3c3a70');
+  c.font = '700 9px "Trebuchet MS", "Avenir Next", Roboto, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
+  for (const [text, dy, col] of [['We wish you a', 21, '#ffd45e'], ['Merry Christmas', 33, '#ffffff']]) {
+    c.strokeStyle = '#1d2350'; c.lineWidth = 2.2; c.strokeText(text, x + w / 2, y + dy, w - 9);
+    c.fillStyle = col; c.fillText(text, x + w / 2, y + dy, w - 9);
+  }
+  c.restore();
 }
 
 const SCENES = [
@@ -312,10 +330,18 @@ const SCENES = [
     c.beginPath(); c.moveTo(20, 84); c.quadraticCurveTo(30, 70, 46, 84); c.quadraticCurveTo(62, 70, 74, 84); c.lineTo(66, 91); c.lineTo(26, 91); c.closePath(); c.fillStyle = '#e8615a'; c.fill();
     queso(c, 46, 70, 17, true); arm(c, 30, 60, 30, 76, '#7fae8c', 1); arm(c, 62, 60, 64, 78, '#7fae8c', 1);
   },
-  (c, w, h) => { // Hamon
-    room(c, w, h, '#ffe5b0', '#efa965'); person(c, 46, 30, 1.04, { style: 'bun', shirt: '#7ea6cc' }); table(c, w, h, 80, '#c4574c');
-    oval(c, 45, 85, 36, 7, '#fffaf0'); hamon(c, 36, 74, 1.05); for (let i = 0; i < 3; i++) oval(c, 62 + i * 6, 82, 5, 3.4, i % 2 ? '#f6b3a2' : '#f0958a');
-    line(c, [58, 58, 60, 78], '#e9eef0', 3.4); arm(c, 64, 58, 59, 57, '#7ea6cc');
+  (c, w, h) => { // Karaoke
+    room(c, w, h, '#ffdca4', '#e5956a');
+    karaoke(c, 5, 8, 74, 47);
+    box(c, -2, 67, 74, 34, '#8a5334', 3); box(c, -2, 67, 74, 3, '#b07448', 1.5); // the cabinet, with a speaker
+    box(c, 6, 74, 25, 22, '#33293a', 3); dot(c, 18.5, 85, 8, '#5b4c66'); dot(c, 18.5, 85, 3.2, '#241d2b');
+    for (let i = 0; i < 3; i++) dot(c, 41 + i * 8, 82, 2.2, BULBS[i]);
+    line(c, [98, 71, 109, 53], '#e2607a', 8.5); line(c, [109, 53, 106, 26], SKIN[3], 6); line(c, [109, 53, 108.2, 45], '#e2607a', 8.5); // one hand up
+    for (const [x, y] of [[100, 18], [103.5, 14.5], [107.5, 14], [111, 17]]) line(c, [106, 24, x, y], SKIN[3], 2.5);
+    line(c, [106, 24, 99.5, 24.5], SKIN[3], 2.6); dot(c, 106, 24, 4, SKIN[3]);
+    person(c, 86, 46, 1.08, { style: 'long', shirt: '#e2607a', skin: 3, look: -.4, tilt: .13, belt: true });
+    line(c, [74, 72, 63, 84], '#e2607a', 8.5); line(c, [63, 84, 71, 66], SKIN[3], 6); // the other holds the mic
+    line(c, [69, 70, 76.5, 58.5], '#2f2833', 3.8); dot(c, 77.5, 56.8, 4, '#a9a4b4'); dot(c, 76.6, 55.8, 1.6, '#dedbe6'); dot(c, 71, 66.5, 4, SKIN[3]);
   },
   (c, w, h) => { // Tsokolate
     room(c, w, h, '#ffe0a4', '#e59b58'); person(c, 32, 34, 1.04, { hair: GREY, style: 'bun', shirt: '#c98ab0', look: 1 }); table(c, w, h, 80, '#6f9580');

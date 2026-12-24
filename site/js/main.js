@@ -64,6 +64,7 @@ function bakeStreet() {
     const el = layer(w.w * S, w.h * S), c = el.getContext('2d'); c.scale(S, S);
     drawClosed(c, w); closed.set(i, el);
   });
+  interior(25); // the karaoke lyrics load a font, so draw that room before the walk begins
 }
 function interior(i) {
   if (!interiors.has(i)) {
