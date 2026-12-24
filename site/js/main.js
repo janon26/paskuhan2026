@@ -13,7 +13,7 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const TOTAL = WINDOWS.length;
 const WALK_BEAT = .58;                     // seconds per beat when lighting them all
-const LEAD_IN = 2.2, INTRO = story.innerHTML, ENDING = '<span>A Child was born, and everyone came home. <em>Maligayang Pasko.</em></span>';
+const LEAD_IN = 2.2, INTRO = story.innerHTML, ENDING = '<span>A Child was born, and everyone came home. <em>Maligayang Pasko.</em><small>From Jon Añonuevo</small></span>';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const easeOut = t => 1 - Math.pow(1 - t, 3);

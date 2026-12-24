@@ -20,7 +20,8 @@ h1 { position: absolute; top: calc(env(safe-area-inset-top) + .7rem); left: 0; r
 #garland i { width: 5px; height: 5px; border-radius: 50%; background: #6b5e86; transition: background .6s ease, box-shadow .6s ease; }
 #garland i.on { background: var(--c); box-shadow: 0 0 7px var(--c); }
 #count { min-width: 4.1rem; text-align: right; color: #dccbe0; font-size: 1rem; }
-#story { height: 3.9rem; display: grid; place-content: center; text-align: center; text-wrap: balance; font-size: 1.3125rem; line-height: 1.32; transition: opacity .17s ease; }
+#story { height: 5rem; display: grid; place-content: center; text-align: center; text-wrap: balance; font-size: 1.3125rem; line-height: 1.32; transition: opacity .17s ease; }
+#story small { display: block; margin-top: .15rem; font-size: 1.0625rem; color: #f7cf86; }
 #story.out { opacity: 0; }
 
 #buttons { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: .5rem; margin-top: .5rem; }
@@ -42,6 +43,6 @@ button:focus-visible { outline: 3px solid #fff3d6; outline-offset: 2px; }
   #buttons { grid-template-columns: 1fr 1fr; }
   #all { grid-column: 1 / -1; }
 }
-@media (max-height: 600px) and (orientation: portrait) { #story { height: 3.4rem; font-size: 1.1875rem; } h1 { font-size: 1.1875rem; } }
+@media (max-height: 600px) and (orientation: portrait) { #story { height: 4.7rem; font-size: 1.1875rem; } h1 { font-size: 1.1875rem; } }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
 noscript p { position: fixed; inset: 0; display: grid; place-content: center; padding: 2rem; text-align: center; }
