@@ -157,7 +157,7 @@ function karaoke(c, x, y, w, h) {
   c.restore();
 }
 
-// A fluffy black cat, stretched out along the ledge.
+// Pocho, stretched out along the ledge.
 function fur(c, x, y, rx, ry, n, tuft, fill, rot = 0) {
   c.save(); c.translate(x, y); c.rotate(rot); c.beginPath();
   c.moveTo(rx, 0);
@@ -168,28 +168,28 @@ function fur(c, x, y, rx, ry, n, tuft, fill, rot = 0) {
   c.closePath(); c.fillStyle = fill; c.fill(); c.restore();
 }
 function ledgeCat(c) {
-  const coat = '#27222d', soft = '#3d3546', sheen = '#5a4f66';
+  const coat = '#2c2220', soft = '#412f28', sheen = '#5f4538', face = '#1d181a';
   oval(c, 52, 83, 38, 2.4, 'rgba(70,35,30,.35)');
-  for (let i = 0; i <= 9; i++) { const t = i / 9; fur(c, 82 + Math.sin(t * 2.6) * 4 - t * 5, 71 + t * 16, 5 - t * .4, 5 - t * .4, 8, 1.3, coat, t * .6); } // tail over the edge
-  fur(c, 58, 68, 29, 13.5, 24, 1.9, coat, .03);
-  curve(c, 62, 76, 61, 62, 74, 61, soft, 1.6);
-  for (const [x, y] of [[48, 59], [57, 57.5], [66, 59], [54, 65], [63, 66]]) curve(c, x, y, x + 3, y + .4, x + 5, y + 3, sheen, 1);
-  for (const [x, y] of [[62, 80], [67, 80.6]]) oval(c, x, y, 5, 2.8, soft);
+  fur(c, 59, 67.5, 28.5, 14, 24, 1.9, coat, .03);
+  fur(c, 72, 69, 14.5, 12, 15, 1.6, '#30241f'); // haunch
+  for (const [x, y] of [[50, 58.5], [58, 57], [54, 64], [66, 61.5], [74, 61], [71, 67], [79, 67]]) curve(c, x, y, x + 3, y + .4, x + 5, y + 3, sheen, 1);
+  const tail = t => [86 - 34 * t * t - 2 * t, 73 + 22 * t - 8 * t * t], wide = t => 4.6 + 3.6 * Math.sin(Math.min(1, t * 1.15) * 2.5); // a great plume, wrapped to the front
+  for (const [grow, col] of [[.9, soft], [0, '#30241f']]) for (let i = 0; i <= 14; i++) { const t = i / 14, [x, y] = tail(t); fur(c, x, y, wide(t) + grow, wide(t) + grow, 9, 1.2, col, t * 2); }
+  for (const [x, y, l] of [[79, 81.5, 9], [73, 85, 11], [67, 82.5, 10], [65, 88.5, 9]]) curve(c, x, y, x - l * .5, y + 2.4, x - l, y + 1.4, sheen, .9);
   for (let i = 0; i <= 7; i++) { const t = i / 7; fur(c, 27 - t * 13.5, 74 - t * 26, 5.4 - t * 1.4, 5.4 - t * 1.4, 8, .8, coat, t * .5); } // one arm up on the frame
-  oval(c, 11.6, 46, 4, 5.2, soft, .2); for (const y of [43.4, 46, 48.6]) line(c, [8.6, y, 11, y + .2], coat, .9);
+  oval(c, 11.6, 46, 4, 5.2, soft, .2); for (const y of [43.4, 46, 48.6]) line(c, [8.6, y, 11, y + .2], face, .9);
   for (let i = 0; i <= 4; i++) fur(c, 40 - i * 1.6, 77 + i * 2.6, 4.8, 4.2, 8, .7, coat, i * .3); // the other hangs down
-  oval(c, 33.6, 89, 4.4, 3.6, soft); for (const x of [31.8, 34.4]) line(c, [x, 89.6, x, 91.6], coat, .9);
-  c.save(); c.translate(33, 62); c.rotate(-.12);
-  fur(c, 0, 2, 16.2, 13.4, 17, 2, soft); fur(c, 0, 2, 15.4, 12.6, 17, 2, coat);
-  for (const q of [-1, 1]) { poly(c, [q * 13.6, -3, q * 11.6, -17, q * 2.6, -9.6], coat); line(c, [q * 12.4, -8, q * 11.4, -16.4, q * 6, -11.5], coat, 1.8); poly(c, [q * 11, -7.6, q * 10.6, -13.6, q * 6, -9.8], '#a8707a'); }
+  oval(c, 33.6, 89, 4.4, 3.6, soft); for (const x of [31.8, 34.4]) line(c, [x, 89.6, x, 91.6], face, .9);
+  c.save(); c.translate(33, 61); c.rotate(-.08);
+  fur(c, 0, 5.4, 17.6, 13, 17, 2.2, sheen); fur(c, 0, 5, 17, 12.6, 17, 2.1, soft); // the ruff
+  for (const q of [-1, 1]) { poly(c, [q * 13.4, -2, q * 12.2, -16, q * 3, -9], coat); line(c, [q * 12.6, -7, q * 12, -15.4, q * 6.4, -10.6], coat, 1.8); poly(c, [q * 11, -7, q * 11, -12.8, q * 6.8, -9.2], soft); for (const d of [0, 2]) line(c, [q * 10, -7 + d, q * 14.4, -8.6 + d * 1.4], sheen, .6); }
+  fur(c, 0, 0, 13.6, 11, 17, 1.4, coat); oval(c, 0, 1.6, 10.8, 9, face);
   for (const q of [-1, 1]) {
-    dot(c, q * 6, .4, 3.7, '#f3cf5b'); oval(c, q * 6, .6, 2.3, 2.9, '#1b1720'); dot(c, q * 6 + 1, -.7, .95, '#fffbe8');
-    c.beginPath(); c.arc(q * 6, .4, 4.1, Math.PI * 1.08, -Math.PI * .08); c.quadraticCurveTo(q * 6, -2.9, q * 6 - 4.05, -.6); c.closePath(); c.fillStyle = coat; c.fill(); // sleepy lids
-    oval(c, q * 9.6, 5.4, 2.4, 1.5, 'rgba(236,120,120,.3)');
-    for (const d of [-1, 1.4]) line(c, [q * 6.5, 6 + d * .6, q * 17, 5 + d * 1.9], 'rgba(255,240,220,.65)', .55);
+    dot(c, q * 5.6, -.4, 3.7, '#8a5a1c'); dot(c, q * 5.6, -.4, 3.3, '#eab03a'); dot(c, q * 5.6, -.4, 2.35, '#171215'); dot(c, q * 5.6 + .9, -1.4, .95, '#fffbe8');
+    for (const d of [-1, 1.4]) line(c, [q * 5, 6 + d * .6, q * 16.5, 5.6 + d * 1.9], 'rgba(255,240,220,.6)', .5);
   }
-  oval(c, -2, 6.4, 3, 2.4, soft); oval(c, 2, 6.4, 3, 2.4, soft); poly(c, [-1.6, 3.6, 1.6, 3.6, 0, 5.4], '#d98d95');
-  curve(c, 0, 5.4, -.4, 7.8, -2.8, 7.2, '#17131b', .8); curve(c, 0, 5.4, .4, 7.8, 2.8, 7.2, '#17131b', .8);
+  oval(c, -1.9, 6.2, 2.8, 2.2, '#352a2a'); oval(c, 1.9, 6.2, 2.8, 2.2, '#352a2a'); poly(c, [-1.8, 3.2, 1.8, 3.2, 0, 5.3], '#0d0a0c'); line(c, [-.9, 3.3, .7, 3.3], '#75656a', .6);
+  curve(c, 0, 5.2, -.4, 7.6, -2.6, 7, '#0d0a0c', .8); curve(c, 0, 5.2, .4, 7.6, 2.6, 7, '#0d0a0c', .8);
   c.restore();
 }
 
@@ -379,7 +379,7 @@ const SCENES = [
     line(c, [74, 72, 63, 84], '#e2607a', 8.5); line(c, [63, 84, 71, 66], SKIN[3], 6); // the other holds the mic
     line(c, [69, 70, 76.5, 58.5], '#2f2833', 3.8); dot(c, 77.5, 56.8, 4, '#a9a4b4'); dot(c, 76.6, 55.8, 1.6, '#dedbe6'); dot(c, 71, 66.5, 4, SKIN[3]);
   },
-  (c, w, h) => { // The cat on the ledge
+  (c, w, h) => { // Pocho on the ledge
     room(c, w, h, '#ffe3aa', '#ea9f62');
     curve(c, 0, 8, 24, 25, 48, 10, '#3f6b4e', 1.4); curve(c, 48, 10, 70, 25, 92, 8, '#3f6b4e', 1.4);
     bulbs(c, [[12, 15], [24, 18], [36, 16], [59, 16], [70, 18], [81, 15]]);

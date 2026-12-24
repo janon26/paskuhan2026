@@ -33,7 +33,7 @@ export const WINDOWS = [
   // 4. The family table
   { x: 3140, y: 218, w: 92, h: 98, kind: 'capiz', story: 'The queso de bola is unwrapped from its red coat.' },
   { x: 3296, y: 218, w: 118, h: 98, kind: 'capiz', story: 'Tita takes the karaoke mic, one hand in the air. She scores 100.' },
-  { x: 3140, y: 384, w: 92, h: 96, kind: 'wood', story: 'The cat sprawls along the window ledge, one paw up on the frame.' },
+  { x: 3140, y: 384, w: 92, h: 96, kind: 'wood', story: 'Pocho has the best seat on the street, and he knows it.' },
   { x: 3455, y: 218, w: 92, h: 98, kind: 'capiz', story: 'Lolo says grace, and takes his time.' },
   { x: 3610, y: 218, w: 92, h: 98, kind: 'capiz', story: 'Nobody starts until Lola sits down.' },
   { x: 3395, y: 380, w: 260, h: 108, kind: 'wood', story: 'Everyone is home. Maligayang Pasko.' },
