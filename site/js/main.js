@@ -12,6 +12,7 @@ const nextBtn = $('next'), allBtn = $('all'), soundBtn = $('sound'), againBtn = 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const TOTAL = WINDOWS.length;
+const WALK_BEAT = .58;                     // seconds per beat when lighting them all
 const LEAD_IN = 2.2, INTRO = story.innerHTML, ENDING = '<span>A Child was born, and everyone came home. <em>Maligayang Pasko.</em></span>';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -92,7 +93,7 @@ function resize() {
 }
 
 /* ---------- camera ---------- */
-let glide = null, velocity = 0, drag = null;
+let glide = null, velocity = 0, drag = null, follow = null, fadeTimer = 0;
 function settle() { cam = maxCam <= 0 ? maxCam / 2 : clamp(cam, 0, maxCam); }
 function glideTo(x, ms, done, curveFn = ease) {
   velocity = 0;
@@ -100,8 +101,19 @@ function glideTo(x, ms, done, curveFn = ease) {
   if (motion.matches || Math.abs(to - cam) < 2) { cam = to; glide = null; done?.(); return; }
   glide = { from: cam, to, at: performance.now(), ms, done, curveFn };
 }
+// Long way back to the first house: a soft fade instead of a rush past every door.
+function goHome(ms, done) {
+  cancelFade();
+  if (motion.matches || cam < viewW * .8) { glideTo(0, ms, done); return; }
+  glide = null; velocity = 0; stage.classList.add('fade');
+  fadeTimer = setTimeout(() => { cam = 0; settle(); cancelFade(); done?.(); }, 800);
+}
+function cancelFade() { clearTimeout(fadeTimer); fadeTimer = 0; stage.classList.remove('fade'); }
+function takeOver() { cancelFade(); glide = null; follow = null; pending = -1; velocity = 0; }
 function moveCamera(now, dt) {
-  if (glide) {
+  if (follow !== null && !drag) {
+    cam += (follow - viewW / 2 - cam) * (1 - Math.exp(-dt * 1.7)); settle();
+  } else if (glide) {
     const g = glide, t = clamp((now - g.at) / g.ms, 0, 1);
     cam = g.from + (g.to - g.from) * g.curveFn(t);
     settle();
@@ -250,7 +262,7 @@ function light(i, { quiet = false } = {}) {
     noteOf[i] = lit; litAt[i] = now; lit++;
     if (!motion.matches) floating.push({ x: w.x, y: w.y + 8, at: now });
     if (lit === TOTAL) { clearTimeout(finaleTimer); finaleTimer = setTimeout(startFinale, 2400); }
-    playNote(noteOf[i], cascade ? .13 : .26);
+    playNote(noteOf[i], cascade ? SONG[noteOf[i]][1] * WALK_BEAT * .72 : .26);
   } else if (!finale) playNote(noteOf[i]);
   if (!quiet) say(w.story);
   refresh();
@@ -265,14 +277,25 @@ function lightNext() {
 }
 function lightAll() {
   pending = -1; say('One by one, the whole street wakes up.');
-  const step = () => { const i = noteOf.indexOf(-1); if (i < 0) { cascade = 0; refresh(); return; } cascade = setTimeout(step, 170); light(i, { quiet: true }); };
+  // Each window waits for its own note, so the street lights up in the rhythm of the song.
+  let due = performance.now();
+  if (!motion.matches) { glide = null; velocity = 0; follow = cam + viewW / 2; }
+  const step = () => {
+    const i = noteOf.indexOf(-1);
+    if (i < 0) { cascade = 0; follow = null; refresh(); return; }
+    if (follow !== null) follow = WINDOWS[i].x;
+    due += SONG[lit][1] * WALK_BEAT * 1000;
+    cascade = setTimeout(step, Math.max(0, due - performance.now()));
+    light(i, { quiet: true });
+  };
   cascade = 1; step();
 }
 function startFinale() {
+  follow = null;
   finale = { at: performance.now() + LEAD_IN * 1000, round: -1, panning: false };
   playTune(LEAD_IN);
   // Walk back to the first house, then stroll the whole street while the tune plays.
-  if (!motion.matches) glideTo(0, LEAD_IN * 1000 - 100, () => { if (finale) { finale.panning = true; glideTo(WINDOWS[TOTAL - 1].x - viewW / 2, ROUND_SECONDS * ROUNDS * 1000 - 500, null, t => t < .06 ? t * t / .1128 : t > .94 ? 1 - (1 - t) * (1 - t) / .1128 : (t - .03) / .94); } });
+  if (!motion.matches) goHome(LEAD_IN * 1000 - 100, () => { if (finale) { finale.panning = true; glideTo(WINDOWS[TOTAL - 1].x - viewW / 2, ROUND_SECONDS * ROUNDS * 1000 - 500, null, t => t < .06 ? t * t / .1128 : t > .94 ? 1 - (1 - t) * (1 - t) / .1128 : (t - .03) / .94); } });
 }
 function runFinale(now) {
   if (!finale) return;
@@ -284,8 +307,8 @@ function runFinale(now) {
 }
 function stopFinale() { clearTimeout(finaleTimer); finaleTimer = 0; finale = null; stopTune(); setMode('steady'); }
 function reset() {
-  clearTimeout(cascade); cascade = 0; pending = -1; stopFinale(); floating.length = 0;
-  noteOf.fill(-1); lit = 0; say(INTRO); glideTo(0, 1100); refresh();
+  clearTimeout(cascade); cascade = 0; takeOver(); stopFinale(); floating.length = 0;
+  noteOf.fill(-1); lit = 0; say(INTRO); goHome(1100); refresh();
 }
 
 /* ---------- input ---------- */
@@ -307,7 +330,7 @@ canvas.addEventListener('pointerdown', e => {
 canvas.addEventListener('pointermove', e => {
   if (!drag) { if (e.pointerType === 'mouse') canvas.style.cursor = windowAt(e.clientX, e.clientY) >= 0 ? 'pointer' : 'grab'; return; }
   if (e.pointerId !== drag.id) return;
-  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 9) { drag.moved = true; drag.lastX = e.clientX; drag.lastT = e.timeStamp; glide = null; pending = -1; velocity = 0; canvas.style.cursor = 'grabbing'; return; }
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 9) { drag.moved = true; drag.lastX = e.clientX; drag.lastT = e.timeStamp; takeOver(); canvas.style.cursor = 'grabbing'; return; }
   if (!drag.moved) return;
   const u = STREET_H / canvas.clientHeight, dx = (drag.lastX - e.clientX) * u, dt = Math.max(1, e.timeStamp - drag.lastT) / 1000;
   cam += dx; settle(); velocity = velocity * .6 + clamp(dx / dt, -2600, 2600) * .4; drag.lastX = e.clientX; drag.lastT = e.timeStamp;
@@ -324,10 +347,10 @@ function release(e, cancelled) {
 }
 canvas.addEventListener('pointerup', e => release(e, false));
 canvas.addEventListener('pointercancel', e => release(e, true));
-stage.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey) return; glide = null; pending = -1; velocity = 0; cam += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode ? 24 : 1); settle(); }, { passive: false });
+stage.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey) return; takeOver(); cam += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode ? 24 : 1); settle(); }, { passive: false });
 addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
-  e.preventDefault(); pending = -1; glideTo((glide ? glide.to : cam) + (e.key === 'ArrowRight' ? 1 : -1) * Math.min(260, viewW * .6), 420, null, easeOut);
+  e.preventDefault(); const from = glide ? glide.to : cam; takeOver(); glideTo(from + (e.key === 'ArrowRight' ? 1 : -1) * Math.min(260, viewW * .6), 420, null, easeOut);
 });
 nextBtn.addEventListener('click', () => { unlock(); if (lit === TOTAL) { stopFinale(); startFinale(); } else lightNext(); });
 allBtn.addEventListener('click', () => { unlock(); lightAll(); });

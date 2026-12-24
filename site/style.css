@@ -8,7 +8,8 @@ main { height: 100vh; height: 100dvh; display: flex; flex-direction: column; opa
 .ready main { opacity: 1; }
 
 #stage { position: relative; flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
-#street { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+#street { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; transition: opacity .75s ease; }
+.fade #street { opacity: 0; }
 h1 { position: absolute; top: calc(env(safe-area-inset-top) + .7rem); left: 0; right: 0; text-align: center; font-size: 1.375rem; font-weight: 400; font-style: italic; line-height: 1.2; color: #fff3d6; text-shadow: 0 1px 10px rgba(35, 25, 70, .75); pointer-events: none; transition: opacity .8s ease; }
 .playing h1 { opacity: 0; }
 
