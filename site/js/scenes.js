@@ -27,14 +27,16 @@ function person(c, x, y, s, o = {}) {
   o.top?.(c, r, hair);
   const lx = (o.look ?? 0) * r * .22, ey = r * (o.bow ? .34 : .18);
   c.strokeStyle = '#4a2c25'; c.lineWidth = Math.max(.9, r * .1); c.lineCap = 'round';
-  for (const s2 of [-1, 1]) {
+  if (o.yuck) yuck(c, r, lx, o.yuck);
+  else for (const s2 of [-1, 1]) {
     c.beginPath();
     if (o.asleep || o.bow) c.arc(lx + s2 * r * .4, ey - r * .08, r * .17, .2, Math.PI - .2);
     else c.arc(lx + s2 * r * .4, ey + r * .08, r * .17, Math.PI + .2, -.2);
     c.stroke();
     dot(c, lx + s2 * r * .6, ey + r * .34, r * .17, 'rgba(236,104,88,.32)');
   }
-  if (o.belt) { oval(c, lx, r * .56, r * .29, r * .33, '#7c3230'); oval(c, lx, r * .73, r * .17, r * .12, '#e58a7c'); }
+  if (o.yuck) { /* drawn above */ }
+  else if (o.belt) { oval(c, lx, r * .56, r * .29, r * .33, '#7c3230'); oval(c, lx, r * .73, r * .17, r * .12, '#e58a7c'); }
   else if (o.sing) oval(c, lx, r * .58, r * .15, r * .2, '#7c3230');
   else if (o.grin) { c.beginPath(); c.arc(lx, r * .44, r * .3, 0, Math.PI); c.closePath(); c.fillStyle = '#fffaf0'; c.fill(); c.lineWidth = r * .07; c.stroke(); }
   else { c.beginPath(); c.arc(lx, r * .42, r * .22, .25, Math.PI - .25); c.stroke(); }
@@ -44,6 +46,23 @@ function person(c, x, y, s, o = {}) {
     if (o.frames) line(c, [lx - r * .11, ey, lx + r * .11, ey], o.frames, r * .1);
   }
   c.restore();
+}
+// "It tastes funny": eyes squeezed shut, then either a wobbly mouth or a tongue hanging out.
+function yuck(c, r, x, kind) {
+  const ink = '#4a2c25', w = r * .11;
+  for (const q of [-1, 1]) {
+    line(c, [x + q * r * .6, r * .0, x + q * r * .27, r * .16, x + q * r * .6, r * .32], ink, w);            // > <
+    line(c, [x + q * r * .62, -r * .2, x + q * r * .24, -r * .05], ink, w * .9);                             // brows pulled in
+    dot(c, x + q * r * .68, r * .52, r * .17, 'rgba(236,104,88,.4)');
+  }
+  for (const q of [-1, 1]) line(c, [x + q * r * .06, r * .05, x + q * r * .05, r * .17], 'rgba(74,44,37,.55)', w * .6); // wrinkled nose
+  if (kind === 'tongue') {
+    c.beginPath(); c.moveTo(x - r * .34, r * .62); c.quadraticCurveTo(x, r * .36, x + r * .34, r * .62); c.quadraticCurveTo(x, r * .74, x - r * .34, r * .62); c.fillStyle = '#7c3230'; c.fill();
+    c.beginPath(); c.moveTo(x - r * .19, r * .58); c.lineTo(x - r * .2, r * .92); c.quadraticCurveTo(x, r * 1.2, x + r * .2, r * .92); c.lineTo(x + r * .19, r * .58); c.closePath(); c.fillStyle = '#ee7f8a'; c.fill();
+    line(c, [x, r * .64, x, r * .9], '#cf5f6e', w * .7);
+  } else {
+    c.beginPath(); c.moveTo(x - r * .36, r * .68); c.quadraticCurveTo(x - r * .24, r * .5, x - r * .12, r * .65); c.quadraticCurveTo(x, r * .8, x + r * .12, r * .63); c.quadraticCurveTo(x + r * .24, r * .48, x + r * .36, r * .66); c.strokeStyle = ink; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke();
+  }
 }
 function arm(c, x1, y1, x2, y2, shirt, skin = 0, w = 7) {
   const mx = x1 + (x2 - x1) * .45, my = y1 + (y2 - y1) * .45;
@@ -141,8 +160,9 @@ function bouquet(c, x, y) {
 }
 
 // A strip of salmon belly: orange flesh with white lines of fat, a pale rich edge, silver skin below.
-function salmonBelly(c, x, y, s, rot) {
+function salmonBelly(c, x, y, s, rot, bite = 0) {
   c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+  if (bite) for (const [q, v] of [[18, -5], [16, 0], [18, 5]]) { c.beginPath(); c.rect(-30, -20, 60, 40); c.arc(bite * q, v, 4.2, 0, TAU); c.clip('evenodd'); } // a mouthful gone
   const strip = (top, low) => { c.beginPath(); c.moveTo(-18, -4 + top); c.quadraticCurveTo(-2, -9.5 + top, 13, -5.5 + top); c.quadraticCurveTo(18, -3.5, 19.5, 1); c.quadraticCurveTo(10, 5 + low, -4, 5 + low); c.quadraticCurveTo(-14, 5 + low, -18.5, 2 + low); c.closePath(); };
   strip(0, 3); c.fillStyle = '#8494a3'; c.fill();                                   // skin
   strip(0, 1.4); c.fillStyle = '#ffe3d0'; c.fill();                                 // the fat under it
@@ -275,13 +295,13 @@ const SCENES = [
   },
   (c, w, h) => { // Two cousins and the salmon belly
     room(c, w, h, '#ffe1a3', '#e79c59');
-    person(c, 21, 27, .98, { style: 'kid', shirt: '#6fa3c0', look: 1, skin: 1, belt: true }); person(c, 79, 28, .96, { style: 'pig', shirt: '#f0938a', look: -1, belt: true });
+    person(c, 21, 27, .98, { style: 'kid', shirt: '#6fa3c0', look: 1, skin: 1, yuck: 'wobble', tilt: -.07 }); person(c, 79, 28, .96, { style: 'pig', shirt: '#f0938a', look: -1, yuck: 'tongue', tilt: .07 });
     table(c, w, h, 62, '#5f8f7d');
     oval(c, 50, 72, 35, 8.6, '#fffaf0'); oval(c, 50, 71.4, 30, 6.6, '#e6d9c6');
     salmonBelly(c, 37, 67, .82, -.1); salmonBelly(c, 63, 66.6, .82, .08); salmonBelly(c, 50, 71.4, .92, -.03);
     for (const x of [20.5, 79.5]) { dot(c, x, 72, 3.4, '#6f9f4d'); dot(c, x, 71.6, 2.5, '#f3e08a'); } // calamansi
-    salmonBelly(c, 36.5, 38.5, .68, .36); salmonBelly(c, 64, 39.5, .68, -.36);
-    arm(c, 31, 57, 41, 45.5, '#6fa3c0', 1, 6.5); arm(c, 69, 57, 59.5, 46.5, '#f0938a', 0, 6.5);
+    salmonBelly(c, 39, 46, .6, .2, -1); salmonBelly(c, 62, 47, .6, -.2, 1);
+    arm(c, 30.5, 57, 40, 50.5, '#6fa3c0', 1, 6.5); arm(c, 70, 57, 60, 51.5, '#f0938a', 0, 6.5);
   },
   (c, w, h) => { // Tita and the sauce
     room(c, w, h); person(c, 38, 36, 1.06, { style: 'bun', shirt: '#b07ba0', look: 1, sing: true });
