@@ -26,7 +26,7 @@ let lit = 0, sound = true, cascade = 0, finaleTimer = 0, finale = null, pending 
 let warmth = 0;                             // eases towards lit / TOTAL
 let mode = 'steady', prevMode = 'steady', modeAt = -9999;
 const BELEN = 1, STROLL_BACK = 4.6, SHOW = 13;   // which vigil light is the belén; seconds to walk back to it; seconds of fireworks after the tune
-let endingAt = 0, endingTimer = 0, blessed = false, cradle = 0, nextRocket = 0, bellAt = 0;
+let endingAt = 0, blessed = false, cradle = 0, nextRocket = 0, bellAt = 0;
 const rockets = [];                         // fireworks in the air
 const floating = [];                        // little notes rising from windows
 
@@ -276,7 +276,7 @@ function frame(now) {
   warmth += (lit / TOTAL - warmth) * (motion.matches ? 1 : 1 - Math.exp(-dt * 2.2));
   const bright = finale ? clamp((now - finale.at) / 1000 / (ROUND_SECONDS * ROUNDS), 0, 1) : blessed ? 1 : 0;
   cradle += (bright - cradle) * (1 - Math.exp(-dt * 1.6));
-  const show = finale?.round === ROUNDS - 1 || (endingAt && now - endingAt < SHOW * 1000);
+  const show = finale?.round >= 0 || (endingAt && now - endingAt < SHOW * 1000);
   if (show && !motion.matches && rockets.length < 3 && now - (rockets.at(-1)?.at ?? 0) > 1150) launch(now);
   draw(now);
 }
@@ -305,7 +305,8 @@ function light(i, { quiet = false } = {}) {
     if (lit === TOTAL) { clearTimeout(finaleTimer); finaleTimer = setTimeout(startFinale, 2400); }
     playNote(noteOf[i], cascade ? SONG[noteOf[i]][1] * WALK_BEAT * .72 : .26);
   } else if (!finale) playNote(noteOf[i]);
-  if (!quiet) say(w.story);
+  if (lit < TOTAL) { if (!quiet) say(w.story); }
+  else if (litAt[i] === now) say(ENDING); // the last window: this message now stays until Start again
   refresh();
 }
 function lightNext() {
@@ -346,15 +347,14 @@ function runFinale(now) {
   if (round < ROUNDS) setMode(['chase', 'twinkle', 'fade'][round], now);
   else { const free = finale.free; finale = null; setMode('steady', now); goToBelen(now, free); }
 }
-// The tune is over: from the family's window back to the belén, where the last line is said.
+// The tune is over: from the family's window back to the belén, as the church bells ring.
 function goToBelen(now, free) {
   const walk = !free && !drag, wait = motion.matches || !walk ? .3 : STROLL_BACK;
   endingAt = now; blessed = true;
   playBells(wait - .3); bellAt = now + (wait - .3) * 1000;
   if (walk) glideTo(vigil[BELEN].x - viewW / 2, STROLL_BACK * 1000);
-  endingTimer = setTimeout(() => say(ENDING), wait * 1000);
 }
-function stopFinale() { clearTimeout(finaleTimer); clearTimeout(endingTimer); finaleTimer = 0; finale = null; endingAt = 0; bellAt = 0; blessed = false; rockets.length = 0; stopTune(); setMode('steady'); }
+function stopFinale() { clearTimeout(finaleTimer); finaleTimer = 0; finale = null; endingAt = 0; bellAt = 0; blessed = false; rockets.length = 0; stopTune(); setMode('steady'); }
 function reset() {
   clearTimeout(cascade); cascade = 0; takeOver(); stopFinale(); floating.length = 0;
   noteOf.fill(-1); lit = 0; say(INTRO); goHome(1100); refresh();
@@ -402,7 +402,7 @@ function release(e, cancelled) {
   if (cancelled) return;
   velocity = 0; unlock();
   const { who, window: i } = touched(e.clientX, e.clientY);
-  if (who) { if (!cascade) { poke(who.name, performance.now() / 1000); if (!finale) playCall(who.name); say(who.line); } return; }
+  if (who) { if (!cascade) { poke(who.name, performance.now() / 1000); if (!finale) playCall(who.name); if (lit < TOTAL) say(who.line); } return; }
   if (i < 0) return;
   if (pending >= 0) { pending = -1; glide = null; }
   if (!cascade) light(i);
