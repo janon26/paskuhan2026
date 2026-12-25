@@ -205,7 +205,7 @@ function karaoke(c, x, y, w, h) {
 }
 
 // Pocho, stretched out along the ledge. His coat is smooth underneath, with long fine hairs combed one way.
-const HAIRS = ['#1f1817', '#3a2a24', '#4a362d', '#5b4337', '#2c2220'];
+const HAIRS = ['rgba(26,19,18,.3)', 'rgba(70,50,41,.34)', 'rgba(84,61,49,.3)', 'rgba(98,72,58,.26)', 'rgba(58,42,35,.36)']; // close to the coat, so they blend into a sheen
 function hair(c, q, x, y, a, len, col, w = .5) { // one strand, thin at the tip
   const b = (q() - .5) * .5, mx = x + Math.cos(a + b) * len * .5, my = y + Math.sin(a + b) * len * .5, tx = x + Math.cos(a) * len, ty = y + Math.sin(a) * len, nx = -Math.sin(a) * w / 2, ny = Math.cos(a) * w / 2;
   c.beginPath(); c.moveTo(x + nx, y + ny); c.quadraticCurveTo(mx + nx, my + ny, tx, ty); c.quadraticCurveTo(mx - nx, my - ny, x - nx, y - ny); c.closePath(); c.fillStyle = col; c.fill();
@@ -216,9 +216,10 @@ function coatOval(c, q, x, y, rx, ry, fill, flow, len, n, rot = 0) {
   const put = (k, a) => { const u = Math.cos(a) * rx * k, v = Math.sin(a) * ry * k; return [x + u * Math.cos(rot) - v * Math.sin(rot), y + u * Math.sin(rot) + v * Math.cos(rot)]; };
   for (let i = 0; i < n; i++) { // the edge: strands lie along the flow and only lift a little
     const a = i / n * TAU + q() * .1, out = Math.atan2(Math.sin(a) / ry, Math.cos(a) / rx) + rot, d = Math.atan2(Math.sin(out - flow), Math.cos(out - flow));
-    if (Math.abs(d) < 2.2) hair(c, q, ...put(.95, a), flow + Math.max(-.5, Math.min(.5, d)) * (.3 + q() * .5), len * (.6 + q() * .6), fill, .6);
+    if (Math.abs(d) < 2.2) hair(c, q, ...put(.95, a), flow + Math.max(-.5, Math.min(.5, d)) * (.3 + q() * .5), len * (.35 + q() * .45), fill + 'b0', .6);
   }
-  for (let i = 0; i < n * 1.2; i++) hair(c, q, ...put(Math.sqrt(q()) * .86, q() * TAU), flow + (q() - .5) * .3, len * (.8 + q()), HAIRS[Math.floor(q() * 5)], .4);
+  c.save(); c.translate(x + rx * .1, y - ry * .1); c.rotate(rot); c.scale(1, ry / rx); glow(c, 0, 0, rx * .85, '92,66,52', .38); c.restore(); // a soft brown sheen
+  for (let i = 0; i < n * 1.2; i++) hair(c, q, ...put(Math.sqrt(q()) * .86, q() * TAU), flow + (q() - .5) * .3, len * (.8 + q()), HAIRS[Math.floor(q() * 5)], .6);
 }
 function ledgeCat(c) {
   const coat = '#2c2220', soft = '#412f28', face = '#1d181a';
@@ -229,15 +230,16 @@ function ledgeCat(c) {
   const tail = t => [86 - 34 * t * t - 2 * t, 73 + 22 * t - 8 * t * t], wide = t => 5.4 + 4 * Math.sin(Math.min(1, t * 1.1) * 2.5); // a great plume, wrapped to the front
   const along = t => Math.atan2(22 - 16 * t, -68 * t - 2);
   for (const [grow, col] of [[.5, soft], [0, '#30241f']]) for (let i = 0; i <= 30; i++) { const [x, y] = tail(i / 30); dot(c, x, y, wide(i / 30) + grow, col); }
+  for (const [t, a] of [[.3, .3], [.6, .36], [.88, .3]]) glow(c, ...tail(t), 9, '96,70,56', a);
   for (let i = 0; i < 620; i++) { // hairs sweep to the tip and fan out at the sides
     const t = q() * 1.08 - .08, side = q() * 2 - 1, [x, y] = tail(t), a = along(t), r = wide(t) * side * .97, edge = Math.abs(side) > .8;
-    hair(c, q, x - Math.sin(a) * r, y + Math.cos(a) * r, a + side * (.24 + q() * .2), 5.5 + q() * 5.5, edge ? '#30241f' : HAIRS[Math.floor(q() * 5)], edge ? .6 : .42);
+    hair(c, q, x - Math.sin(a) * r, y + Math.cos(a) * r, a + side * (.24 + q() * .2), edge ? 3 + q() * 4 : 5.5 + q() * 5.5, edge ? '#30241fb0' : HAIRS[Math.floor(q() * 5)], edge ? .6 : .65);
   }
-  for (let i = 0; i < 90; i++) { const [x, y] = tail(1), a = along(1) + (q() - .5) * 2.3, r = wide(1) * .8; hair(c, q, x + Math.cos(a) * r, y + Math.sin(a) * r, a * .5 + along(1) * .5, 4 + q() * 4.5, i % 3 ? '#30241f' : soft, .6); }
+  for (let i = 0; i < 90; i++) { const [x, y] = tail(1), a = along(1) + (q() - .5) * 2.3, r = wide(1) * .8; hair(c, q, x + Math.cos(a) * r, y + Math.sin(a) * r, a * .5 + along(1) * .5, 2.5 + q() * 3.5, '#30241fb0', .6); }
   const limb = (x1, y1, x2, y2, w1, w2, n) => { // smooth and tapered, with short hairs lying towards the paw
     const a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a), ny = Math.cos(a);
     poly(c, [x1 + nx * w1, y1 + ny * w1, x2 + nx * w2, y2 + ny * w2, x2 - nx * w2, y2 - ny * w2, x1 - nx * w1, y1 - ny * w1], coat); dot(c, x1, y1, w1, coat); dot(c, x2, y2, w2, coat);
-    for (let i = 0; i < n; i++) { const t = q() * .96 - .08, side = q() * 2 - 1, w = (w1 + (w2 - w1) * t) * side * .96, edge = Math.abs(side) > .75; hair(c, q, x1 + (x2 - x1) * t + nx * w, y1 + (y2 - y1) * t + ny * w, a + side * .22, 3 + q() * 3, edge ? coat : HAIRS[Math.floor(q() * 5)], edge ? .55 : .38); }
+    for (let i = 0; i < n; i++) { const t = q() * .96 - .08, side = q() * 2 - 1, w = (w1 + (w2 - w1) * t) * side * .96, edge = Math.abs(side) > .75; hair(c, q, x1 + (x2 - x1) * t + nx * w, y1 + (y2 - y1) * t + ny * w, a + side * .22, edge ? 1.8 + q() * 2 : 3 + q() * 3, edge ? coat + 'b0' : HAIRS[Math.floor(q() * 5)], edge ? .45 : .55); }
   };
   limb(27, 74, 13.5, 48, 6, 4.2, 170); // one arm up on the frame
   oval(c, 11.6, 46, 4, 5.2, soft, .2); for (const y of [43.4, 46, 48.6]) line(c, [8.6, y, 11, y + .2], face, .9);
