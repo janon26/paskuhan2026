@@ -262,10 +262,6 @@ function ground(c) {
   const q = random(77);
   for (let row = 0; row < 6; row++) { const h = 11 + row * 2.6, y = 535 + row * 11 + row * row * 1.35; for (let x = -(q() * 40); x < STREET_W; x += 32 + row * 7) oval(c, x + q() * 7, y + h / 2, 13 + row * 3, h * .38, `rgba(${q() > .5 ? '255,232,214' : '66,44,78'},${.05 + q() * .07})`); }
 }
-function dog(c, x, y) { // an aspin, fast asleep
-  oval(c, x, y + 1, 34, 5, 'rgba(50,30,60,.25)'); oval(c, x, y - 9, 26, 11, '#c9955f'); dot(c, x - 23, y - 9, 9, '#c9955f'); oval(c, x - 31, y - 6, 6, 4.4, '#e6c397'); dot(c, x - 36, y - 7, 1.7, '#4a2c25'); oval(c, x - 17, y - 13, 4, 8, '#a87446', .5); curve(c, x + 23, y - 8, x + 40, y - 4, x + 22, y - 1, '#c9955f', 6); c.beginPath(); c.arc(x - 26, y - 11, 2.4, .1, 3); c.strokeStyle = '#4a2c25'; c.lineWidth = 1.2; c.stroke();
-}
-function cat(c, x, y) { oval(c, x, y - 11, 10, 13, '#efe2d0'); dot(c, x, y - 28, 8, '#efe2d0'); poly(c, [x - 8, y - 30, x - 7, y - 41, x - 1, y - 35], '#efe2d0'); poly(c, [x + 8, y - 30, x + 7, y - 41, x + 1, y - 35], '#d99a62'); curve(c, x + 8, y - 3, x + 22, y - 2, x + 20, y - 16, '#d99a62', 4.5); for (const s of [-3, 3]) { c.beginPath(); c.arc(x + s, y - 28, 1.6, .1, 3); c.strokeStyle = '#5a3a30'; c.lineWidth = 1; c.stroke(); } }
 
 const PIECES = [
   [-80, 130, c => palm(c, 22, 524, 300, 14, 1.05)], [820, 960, c => palm(c, 892, 524, 270, -10, .8)], [1080, 1240, c => palm(c, 1158, 524, 240, 10, .8)],
@@ -276,7 +272,7 @@ const PIECES = [
 const AFTER = [
   [1170, 1560, c => { awningTop(c, WINDOWS[11], '#fbeed4', '#d9776a'); awningTop(c, WINDOWS[12], '#fbeed4', '#9a78ac'); }],
   [2440, 2660, c => { awningTop(c, WINDOWS[20], '#fbeed4', '#7fae9a'); }],
-  [230, 420, c => dog(c, 324, 562)], [460, 500, c => cat(c, 478, 526)], [3680, 3730, c => cat(c, 3706, 526)], [2600, 2880, jeepney],
+  [2600, 2880, jeepney],
 ];
 
 export function drawStreet(c, x0, x1) {

@@ -3,7 +3,7 @@ import { SONG, BEAT, ROUNDS, ROUND_SECONDS } from './song.js';
 import { unlock, playNote, playTune, playBells, playCall, stopTune, setSound } from './audio.js';
 import { drawScene } from './scenes.js';
 import { STREET_W, STREET_H, BULB_COLORS, BELL, bulbs, parols, vigil, drawStreet, drawClosed, drawFar, drawSky } from './street.js';
-import { drawLife, lifeLights, lifeAt, poke } from './life.js';
+import { drawLife, lifeLights, lifeAt, poke, wake, sleep } from './life.js';
 import { opening, glow, oval, line, dot, parol, random, TAU } from './draw.js';
 
 const $ = id => document.getElementById(id);
@@ -223,7 +223,7 @@ function draw(now) {
     else hole(w.x, w.y + w.h / 2, w.w * .75, lit === 0 && i === 0 && !still ? .32 + .22 * Math.sin(t * 2) : .2);
   });
   vigil.forEach((v, i) => hole(v.x, v.y, v.r * (1.25 + (i === BELEN ? cradle * .75 : 0)), .85));
-  for (const [x, y, r] of lifeLights(t, still)) if (x > left && x < right) hole(x, y, r, .6);
+  for (const [x, y, r] of lifeLights()) if (x > left && x < right) hole(x, y, r, .6);
   ctx.imageSmoothingEnabled = true; ctx.drawImage(dark, 0, 0, cw, ch);
 
   // Light itself
@@ -350,6 +350,7 @@ function runFinale(now) {
   const t = (now - finale.at) / 1000, round = Math.floor(t / ROUND_SECONDS);
   if (t < 0 || round === finale.round) return;
   finale.round = round;
+  if (!round) wake(); // the first fireworks go up, and nobody sleeps through those
   if (round < ROUNDS) setMode(['chase', 'twinkle', 'fade'][round], now);
   else { const free = finale.free; finale = null; setMode('steady', now); goToBelen(now, free); }
 }
@@ -362,7 +363,7 @@ function goToBelen(now, free) {
 }
 function stopFinale() { clearTimeout(finaleTimer); finaleTimer = 0; finale = null; endingAt = 0; bellAt = 0; blessed = false; rockets.length = 0; stopTune(); setMode('steady'); }
 function reset() {
-  clearTimeout(cascade); cascade = 0; takeOver(); stopFinale(); floating.length = 0;
+  clearTimeout(cascade); cascade = 0; takeOver(); stopFinale(); sleep(); floating.length = 0;
   noteOf.fill(-1); lit = 0; say(INTRO); goHome(1100); refresh();
 }
 

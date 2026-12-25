@@ -1,4 +1,4 @@
-import { box, dot, oval, line, poly, curve, vgrad, glow, crucifix, parol, fur, rr, TAU } from './draw.js';
+import { box, dot, oval, line, poly, curve, vgrad, glow, crucifix, parol, random, rr, TAU } from './draw.js';
 
 const SKIN = ['#d79c70', '#c78a5e', '#b87a50', '#dfa97e'];
 const HAIR = '#3a2723', GREY = '#d9d2cb';
@@ -204,22 +204,47 @@ function karaoke(c, x, y, w, h) {
   c.restore();
 }
 
-// Pocho, stretched out along the ledge.
+// Pocho, stretched out along the ledge. His coat is smooth underneath, with long fine hairs combed one way.
+const HAIRS = ['#1f1817', '#3a2a24', '#4a362d', '#5b4337', '#2c2220'];
+function hair(c, q, x, y, a, len, col, w = .5) { // one strand, thin at the tip
+  const b = (q() - .5) * .5, mx = x + Math.cos(a + b) * len * .5, my = y + Math.sin(a + b) * len * .5, tx = x + Math.cos(a) * len, ty = y + Math.sin(a) * len, nx = -Math.sin(a) * w / 2, ny = Math.cos(a) * w / 2;
+  c.beginPath(); c.moveTo(x + nx, y + ny); c.quadraticCurveTo(mx + nx, my + ny, tx, ty); c.quadraticCurveTo(mx - nx, my - ny, x - nx, y - ny); c.closePath(); c.fillStyle = col; c.fill();
+}
+// A smooth oval with a wispy edge. flow is the way the hair is combed.
+function coatOval(c, q, x, y, rx, ry, fill, flow, len, n, rot = 0) {
+  oval(c, x, y, rx, ry, fill, rot);
+  const put = (k, a) => { const u = Math.cos(a) * rx * k, v = Math.sin(a) * ry * k; return [x + u * Math.cos(rot) - v * Math.sin(rot), y + u * Math.sin(rot) + v * Math.cos(rot)]; };
+  for (let i = 0; i < n; i++) { // the edge: strands lie along the flow and only lift a little
+    const a = i / n * TAU + q() * .1, out = Math.atan2(Math.sin(a) / ry, Math.cos(a) / rx) + rot, d = Math.atan2(Math.sin(out - flow), Math.cos(out - flow));
+    if (Math.abs(d) < 2.2) hair(c, q, ...put(.95, a), flow + Math.max(-.5, Math.min(.5, d)) * (.3 + q() * .5), len * (.6 + q() * .6), fill, .6);
+  }
+  for (let i = 0; i < n * 1.2; i++) hair(c, q, ...put(Math.sqrt(q()) * .86, q() * TAU), flow + (q() - .5) * .3, len * (.8 + q()), HAIRS[Math.floor(q() * 5)], .4);
+}
 function ledgeCat(c) {
-  const coat = '#2c2220', soft = '#412f28', sheen = '#5f4538', face = '#1d181a';
+  const coat = '#2c2220', soft = '#412f28', face = '#1d181a';
   oval(c, 52, 83, 38, 2.4, 'rgba(70,35,30,.35)');
-  fur(c, 59, 67.5, 28.5, 14, 24, 1.9, coat, .03);
-  fur(c, 72, 69, 14.5, 12, 15, 1.6, '#30241f'); // haunch
-  for (const [x, y] of [[50, 58.5], [58, 57], [54, 64], [66, 61.5], [74, 61], [71, 67], [79, 67]]) curve(c, x, y, x + 3, y + .4, x + 5, y + 3, sheen, 1);
-  const tail = t => [86 - 34 * t * t - 2 * t, 73 + 22 * t - 8 * t * t], wide = t => 4.6 + 3.6 * Math.sin(Math.min(1, t * 1.15) * 2.5); // a great plume, wrapped to the front
-  for (const [grow, col] of [[.9, soft], [0, '#30241f']]) for (let i = 0; i <= 14; i++) { const t = i / 14, [x, y] = tail(t); fur(c, x, y, wide(t) + grow, wide(t) + grow, 9, 1.2, col, t * 2); }
-  for (const [x, y, l] of [[79, 81.5, 9], [73, 85, 11], [67, 82.5, 10], [65, 88.5, 9]]) curve(c, x, y, x - l * .5, y + 2.4, x - l, y + 1.4, sheen, .9);
-  for (let i = 0; i <= 7; i++) { const t = i / 7; fur(c, 27 - t * 13.5, 74 - t * 26, 5.4 - t * 1.4, 5.4 - t * 1.4, 8, .8, coat, t * .5); } // one arm up on the frame
+  const q = random(26);
+  coatOval(c, q, 59, 67.5, 28.5, 14.6, coat, .22, 6.5, 230, .03);
+  coatOval(c, q, 73, 69.5, 14.5, 12, '#30241f', .6, 6.5, 130); // haunch
+  const tail = t => [86 - 34 * t * t - 2 * t, 73 + 22 * t - 8 * t * t], wide = t => 5.4 + 4 * Math.sin(Math.min(1, t * 1.1) * 2.5); // a great plume, wrapped to the front
+  const along = t => Math.atan2(22 - 16 * t, -68 * t - 2);
+  for (const [grow, col] of [[.5, soft], [0, '#30241f']]) for (let i = 0; i <= 30; i++) { const [x, y] = tail(i / 30); dot(c, x, y, wide(i / 30) + grow, col); }
+  for (let i = 0; i < 620; i++) { // hairs sweep to the tip and fan out at the sides
+    const t = q() * 1.08 - .08, side = q() * 2 - 1, [x, y] = tail(t), a = along(t), r = wide(t) * side * .97, edge = Math.abs(side) > .8;
+    hair(c, q, x - Math.sin(a) * r, y + Math.cos(a) * r, a + side * (.24 + q() * .2), 5.5 + q() * 5.5, edge ? '#30241f' : HAIRS[Math.floor(q() * 5)], edge ? .6 : .42);
+  }
+  for (let i = 0; i < 90; i++) { const [x, y] = tail(1), a = along(1) + (q() - .5) * 2.3, r = wide(1) * .8; hair(c, q, x + Math.cos(a) * r, y + Math.sin(a) * r, a * .5 + along(1) * .5, 4 + q() * 4.5, i % 3 ? '#30241f' : soft, .6); }
+  const limb = (x1, y1, x2, y2, w1, w2, n) => { // smooth and tapered, with short hairs lying towards the paw
+    const a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a), ny = Math.cos(a);
+    poly(c, [x1 + nx * w1, y1 + ny * w1, x2 + nx * w2, y2 + ny * w2, x2 - nx * w2, y2 - ny * w2, x1 - nx * w1, y1 - ny * w1], coat); dot(c, x1, y1, w1, coat); dot(c, x2, y2, w2, coat);
+    for (let i = 0; i < n; i++) { const t = q() * .96 - .08, side = q() * 2 - 1, w = (w1 + (w2 - w1) * t) * side * .96, edge = Math.abs(side) > .75; hair(c, q, x1 + (x2 - x1) * t + nx * w, y1 + (y2 - y1) * t + ny * w, a + side * .22, 3 + q() * 3, edge ? coat : HAIRS[Math.floor(q() * 5)], edge ? .55 : .38); }
+  };
+  limb(27, 74, 13.5, 48, 6, 4.2, 170); // one arm up on the frame
   oval(c, 11.6, 46, 4, 5.2, soft, .2); for (const y of [43.4, 46, 48.6]) line(c, [8.6, y, 11, y + .2], face, .9);
-  for (let i = 0; i <= 4; i++) fur(c, 40 - i * 1.6, 77 + i * 2.6, 4.8, 4.2, 8, .7, coat, i * .3); // the other hangs down
+  limb(40, 77, 33.8, 87, 5.2, 4.2, 110); // the other hangs down
   oval(c, 33.6, 89, 4.4, 3.6, soft); for (const x of [31.8, 34.4]) line(c, [x, 89.6, x, 91.6], face, .9);
   c.save(); c.translate(33, 61); c.rotate(-.08);
-  fur(c, 1, 11, 8.5, 6.5, 11, 1.2, '#352722'); // chest fluff, only under the chin
+  coatOval(c, q, 1, 11, 8.5, 6.2, '#352722', Math.PI / 2, 4, 90); // chest fluff, only under the chin
   for (const q of [-1, 1]) { poly(c, [q * 13.4, -2, q * 12.2, -16, q * 3, -9], coat); line(c, [q * 12.6, -7, q * 12, -15.4, q * 6.4, -10.6], coat, 1.8); poly(c, [q * 11, -7, q * 11, -12.8, q * 6.8, -9.2], soft); }
   oval(c, 0, .4, 13.6, 11.2, coat); for (const q of [-1, 1]) poly(c, [q * 13, 1, q * 14.6, 5.4, q * 12, 5.2, q * 12, 8.4, q * 7, 9], coat); c.beginPath(); c.ellipse(0, .4, 13.4, 11.2, 0, .12 * Math.PI, .88 * Math.PI); c.strokeStyle = '#49362d'; c.lineWidth = .6; c.stroke(); // smooth sides, two small cheek tufts
   oval(c, 0, 1.4, 10.6, 8.8, face);

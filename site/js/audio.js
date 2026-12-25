@@ -93,9 +93,7 @@ function tone(type, freqs, when, peak, fade, out, length) {
 const CALLS = {
   vendor: [['triangle', [330, 392], 0, .15, .16], ['triangle', [392, 440, 392, 330], .24, .16, .75]],
   angkas: [['triangle', [740], 0, .12, .07], ['triangle', [740], .17, .12, .1]],
-  tall: [['sawtooth', [520, 260], 0, .1, .08], ['sawtooth', [500, 240], .22, .09, .08]],
-  round: [['sawtooth', [300, 150], 0, .13, .1]],
-  shihTzu: [['sawtooth', [880, 520], 0, .07, .06], ['sawtooth', [920, 560], .15, .06, .05]],
+  dog: [['sawtooth', [520, 260], 0, .1, .08], ['sawtooth', [500, 240], .22, .09, .08]],
   jeepney: [['triangle', [392], 0, .1, .13], ['triangle', [494], 0, .1, .13], ['triangle', [392], .22, .1, .34], ['triangle', [494], .22, .1, .34]],
 };
 export function playCall(name) {
