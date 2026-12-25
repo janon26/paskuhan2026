@@ -282,12 +282,18 @@ function frame(now) {
 }
 
 /* ---------- playing ---------- */
-let sayTimer = 0;
+let sayTimer = 0, backTimer = 0;
+const REREAD = 4500;                        // how long a story shows once the closing message is up
 function say(html, instant) {
-  clearTimeout(sayTimer);
+  clearTimeout(sayTimer); clearTimeout(backTimer);
   if (instant || motion.matches) { story.innerHTML = html; story.classList.remove('out'); return; }
   story.classList.add('out');
   sayTimer = setTimeout(() => { story.innerHTML = html; story.classList.remove('out'); }, 170);
+}
+// Once the street is full, a story only visits: the closing message comes back after it.
+function tell(html) {
+  say(html);
+  if (lit === TOTAL) backTimer = setTimeout(() => say(ENDING), REREAD);
 }
 function refresh() {
   const full = lit === TOTAL;
@@ -305,8 +311,8 @@ function light(i, { quiet = false } = {}) {
     if (lit === TOTAL) { clearTimeout(finaleTimer); finaleTimer = setTimeout(startFinale, 2400); }
     playNote(noteOf[i], cascade ? SONG[noteOf[i]][1] * WALK_BEAT * .72 : .26);
   } else if (!finale) playNote(noteOf[i]);
-  if (lit < TOTAL) { if (!quiet) say(w.story); }
-  else if (litAt[i] === now) say(ENDING); // the last window: this message now stays until Start again
+  if (lit === TOTAL && litAt[i] === now) say(ENDING); // the last window: this message now stays until Start again
+  else if (!quiet) tell(w.story);
   refresh();
 }
 function lightNext() {
@@ -402,7 +408,7 @@ function release(e, cancelled) {
   if (cancelled) return;
   velocity = 0; unlock();
   const { who, window: i } = touched(e.clientX, e.clientY);
-  if (who) { if (!cascade) { poke(who.name, performance.now() / 1000); if (!finale) playCall(who.name); if (lit < TOTAL) say(who.line); } return; }
+  if (who) { if (!cascade) { poke(who.name, performance.now() / 1000); if (!finale) playCall(who.name); tell(who.line); } return; }
   if (i < 0) return;
   if (pending >= 0) { pending = -1; glide = null; }
   if (!cascade) light(i);
