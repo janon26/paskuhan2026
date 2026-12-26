@@ -453,7 +453,7 @@ const SCENES = [
     bulbs(c, [[12, 15], [24, 18], [36, 16], [59, 16], [70, 18], [81, 15]]);
     box(c, -2, -2, 11, h, '#8d5a3e', 0); box(c, 7.4, -2, 1.6, h, '#b98058', 0); // the side of the frame
     box(c, -2, 81, w + 4, 17, '#a86a48', 0); box(c, -2, 81, w + 4, 2.5, '#d09a6c', 0);
-    ledgeCat(c);
+    c.save(); c.translate(8, 83); c.scale(.86, .86); c.translate(-8, -83); ledgeCat(c); c.restore(); // a little smaller, paw still on the frame
   },
   (c, w, h) => { // Lolo says grace
     room(c, w, h, '#ffeabd', '#f0ae6c'); crucifix(c, 46, 5, 32);
